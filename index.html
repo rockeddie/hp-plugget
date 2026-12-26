@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HP-plugget</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Ljust koalatema: vitt, eukalyptusgrönt och pastellrutor. Hälsning och dagens pass överst, sammanfattning före detalj. */
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --surface:#ffffff; --panel:#f2faf5; --ink:#1c2925; --muted:#5f6e68; --line:#e2ebe6;
+  --accent:#12805a; --accent-ink:#ffffff; --accent-soft:#dcf5e8;
+  --sun-soft:#fff3c9; --pink-soft:#ffe4e9; --sky-soft:#e1f0fc; --lilac-soft:#ece7fb; --away:#e1f0fc;
+  --good:#12805a; --warn:#a86200; --crit:#c43d2f; --good-soft:#dcf5e8; --warn-soft:#fff0d1; --crit-soft:#ffe5e1;
+  --koala:#9aa6a8; --koala-in:#f6c9d0; --koala-face:#27322f;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+h1{font-family:var(--display);font-size:28px;line-height:1.1;margin:0;font-weight:700}
+h2{font-family:var(--display);font-size:20px;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:15px;margin:0;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{padding:8px 14px;color:var(--muted);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+section.view{display:none;flex-direction:column;gap:20px}
+section.view.on{display:flex}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tile b{display:block;font-family:var(--display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+button,.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:hover{border-color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:default}
+input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+input[type=number]{width:84px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.chip.crit{background:var(--crit-soft);color:var(--crit)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.info{background:var(--accent-soft);color:var(--accent)}
+/* delprovsrader */
+.sec{display:grid;grid-template-columns:54px 1fr 150px 110px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.sec:first-of-type{border-top:0}
+.sec .code{font-weight:600}
+.bar{position:relative;height:14px;background:var(--bg);border-radius:4px;border:1px solid var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}
+.bar .prev{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted)}
+.bar .goal{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.legend .l1::before{background:var(--accent)} .legend .l2::before{background:var(--muted);width:2px} .legend .l3::before{background:var(--ink);width:3px}
+@media (max-width:620px){.sec{grid-template-columns:48px 1fr 96px}.sec .pri{grid-column:2 / -1}}
+/* dagens pass */
+.block{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.block:first-of-type{border-top:0}
+.block.done{opacity:.6}
+.block .min{font-family:var(--display);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.phase{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px}
+.phase.now{border-color:var(--accent);background:var(--accent-soft)}
+.phase b{display:block;font-size:14px}
+@media (max-width:620px){.phases{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:13px;border-top:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+/* träna */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mode{text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px;font-weight:400}
+.mode .chip{align-self:flex-start}
+.mode b{font-family:var(--display);font-size:17px}
+.mode span{font-size:13px;color:var(--muted)}
+.quiz{gap:16px}
+.qhead{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
+.qtext{font-size:19px;line-height:1.4;font-weight:500}
+.qtext .kv{display:block;font-size:16px;font-weight:400;margin-top:6px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:baseline;text-align:left;font-weight:400;padding:10px 12px}
+.opt kbd{font:600 13px var(--body);color:var(--muted);min-width:16px}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--crit);background:var(--crit-soft)}
+.explain{border-left:3px solid var(--accent);padding:6px 12px;font-size:14px;background:var(--accent-soft);border-radius:0 6px 6px 0}
+.formgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+ul.tight{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+a{color:var(--accent)}
+svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+.durs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.dur{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border-width:2px}
+.dur b{font-family:var(--display);font-size:30px;line-height:1}
+.dur span{font-size:13px;color:var(--muted);font-weight:400}
+.dur.rec{border-color:var(--accent)}
+@media (max-width:620px){.durs{grid-template-columns:1fr}}
+.pchip{border-radius:99px;padding:5px 14px;font-weight:500}
+.pchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{height:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
+.ctx{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:15px;line-height:1.55;max-width:68ch;overflow-x:auto}
+.ctx table{width:auto;font-size:14px}.ctx td,.ctx th{text-align:right;padding:5px 12px;font-variant-numeric:tabular-nums}.ctx td:first-child,.ctx th:first-child{text-align:left}
+.ctx caption{text-align:left;font-weight:600;padding-bottom:6px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.combo{font-weight:600;color:var(--warn)}
+.review{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+body.running nav,body.running section.view,body.running #fProf{display:none!important}
+#runner{display:flex;flex-direction:column;gap:20px}
+#runner[hidden]{display:none}
+.brand{display:flex;align-items:center;gap:10px}.koala{width:44px;height:38px;flex:none}.koala.big{width:84px;height:74px}
+.word{font-family:var(--display);font-size:30px;font-weight:700}
+.cal{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));gap:4px;font-size:12px}
+.cal .wk,.cal .hd{color:var(--muted);align-self:center}
+.cal .hd{text-align:center;font-weight:500}
+.day{border:1px solid var(--line);border-radius:6px;padding:3px 2px;text-align:center;background:var(--surface);min-height:46px;display:flex;flex-direction:column;justify-content:center;font-weight:400;font-size:11px;color:var(--muted);position:relative}
+.day b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.day.away{background:var(--away)}
+.day.off b{color:var(--muted);font-weight:400}
+.day.heavy b{color:var(--accent)}
+.day.past{opacity:.55}
+.day.today{border-color:var(--ink);border-width:2px}
+.day.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.day.fixed::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.day.exam{background:var(--ink);border-color:var(--ink)}.day.exam b{color:var(--bg);font-size:12px}
+.day.none{border:0;background:none}
+.legend .la::before{background:var(--away);border:1px solid var(--line)} .legend .lf::before{background:var(--accent);border-radius:50%;width:7px;height:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips button{padding:5px 12px;border-radius:99px;font-weight:500}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.miles{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.miles li{display:grid;grid-template-columns:110px 1fr;gap:12px;font-size:14px}
+.miles b{font-variant-numeric:tabular-nums}
+/* ljust plugghumör */
+body{background:var(--bg)}
+.wrap{max-width:960px}
+h1{font-size:30px}
+nav{border:0;gap:6px;background:var(--panel);padding:6px;border-radius:14px;align-self:flex-start}
+nav a{border:0;margin:0;border-radius:10px;padding:8px 16px;font-weight:700}
+nav a[aria-current="page"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(20,60,40,.14)}
+.card{border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(20,60,40,.04),0 10px 28px rgba(20,60,40,.06)}
+.tile{border:0;border-radius:16px;padding:16px}
+.tile:nth-child(5n+1){background:var(--sun-soft)}.tile:nth-child(5n+2){background:var(--pink-soft)}.tile:nth-child(5n+3){background:var(--accent-soft)}.tile:nth-child(5n+4){background:var(--sky-soft)}.tile:nth-child(5n+5){background:var(--lilac-soft)}
+.tile span{color:var(--ink);opacity:.72}
+button{border-radius:12px}
+button.primary{box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.hero{background:var(--accent-soft);border:0;position:relative;box-shadow:none}
+.hero h2{font-size:30px}
+.herotext{padding-right:150px;display:flex;flex-direction:column;gap:4px;min-height:92px;justify-content:center}
+.hero-k{position:absolute;right:18px;top:8px;width:138px;height:120px}
+@media (max-width:620px){.hero-k{width:84px;height:73px}.herotext{padding-right:92px;min-height:70px}.hero h2{font-size:24px}}
+.dur{background:var(--surface);border:2px solid transparent;border-radius:16px;box-shadow:0 2px 0 rgba(20,60,40,.12)}
+.dur:hover,.dur.rec{border-color:var(--accent)}
+.dur .chip{align-self:flex-start}
+.mode{border-radius:16px;box-shadow:0 2px 0 rgba(20,60,40,.08)}
+.bar{background:var(--panel);height:16px;border-radius:99px;border:0}.bar i{border-radius:99px}
+.prog{background:var(--panel);border:0;height:10px}
+.phase{border-radius:14px;background:var(--panel);border:0}
+.phase.now{background:var(--sun-soft);outline:2px solid #f2c94c;border:0}
+.ctx{background:var(--panel);border:0;border-radius:14px}
+.opt{border-radius:14px;border-width:2px;padding:12px 14px}
+.explain{border-radius:12px;border-left:0}
+.day{border-radius:10px}
+.qtext{font-size:21px}
+@media (prefers-reduced-motion:no-preference){.dur,.mode{transition:transform .12s,border-color .12s}.dur:hover,.mode:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><svg class="koala" viewBox="0 0 64 56" aria-hidden="true"><circle cx="12" cy="18" r="12" fill="var(--koala)"/><circle cx="52" cy="18" r="12" fill="var(--koala)"/><circle cx="12" cy="18" r="6.5" fill="var(--koala-in)"/><circle cx="52" cy="18" r="6.5" fill="var(--koala-in)"/><ellipse cx="32" cy="32" rx="21" ry="20" fill="var(--koala)"/><circle cx="18" cy="38" r="3.6" fill="var(--koala-in)"/><circle cx="46" cy="38" r="3.6" fill="var(--koala-in)"/><circle cx="23" cy="28" r="2.8" fill="var(--koala-face)"/><circle cx="41" cy="28" r="2.8" fill="var(--koala-face)"/><circle cx="24" cy="27" r=".9" fill="#fff"/><circle cx="42" cy="27" r=".9" fill="#fff"/><ellipse cx="32" cy="35" rx="5" ry="6.5" fill="var(--koala-face)"/><path d="M27 45 Q32 49 37 45" stroke="var(--koala-face)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><h1>HP-plugget</h1></div>
+</header>
+<nav aria-label="Vyer">
+  <a href="#idag">Idag</a>
+  <a href="#plan">Plan</a>
+  <a href="#trana">Träna</a>
+  <a href="#prov">Prov</a>
+  <a href="#framsteg">Framsteg</a>
+  <a href="#strategi">Strategi</a>
+</nav>
+
+<section class="view" id="v-idag">
+  <div class="card hero">
+    <svg class="hero-k" viewBox="0 0 120 104" aria-hidden="true"><path d="M4 92 Q60 80 116 90" stroke="#a8825e" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="102" cy="76" rx="12" ry="5.5" fill="#4fb884" transform="rotate(-35 102 76)"/><ellipse cx="16" cy="79" rx="12" ry="5.5" fill="#4fb884" transform="rotate(30 16 79)"/><ellipse cx="28" cy="73" rx="10" ry="4.5" fill="#86d6ad" transform="rotate(-25 28 73)"/><g transform="translate(28 22)"><circle cx="12" cy="18" r="12" fill="var(--koala)"/><circle cx="52" cy="18" r="12" fill="var(--koala)"/><circle cx="12" cy="18" r="6.5" fill="var(--koala-in)"/><circle cx="52" cy="18" r="6.5" fill="var(--koala-in)"/><ellipse cx="32" cy="32" rx="21" ry="20" fill="var(--koala)"/><circle cx="18" cy="38" r="3.6" fill="var(--koala-in)"/><circle cx="46" cy="38" r="3.6" fill="var(--koala-in)"/><circle cx="23" cy="28" r="2.8" fill="var(--koala-face)"/><circle cx="41" cy="28" r="2.8" fill="var(--koala-face)"/><circle cx="24" cy="27" r=".9" fill="#fff"/><circle cx="42" cy="27" r=".9" fill="#fff"/><ellipse cx="32" cy="35" rx="5" ry="6.5" fill="var(--koala-face)"/><path d="M27 45 Q32 49 37 45" stroke="var(--koala-face)" stroke-width="1.6" fill="none" stroke-linecap="round"/></g><ellipse cx="44" cy="85" rx="8" ry="6" fill="var(--koala)"/><ellipse cx="76" cy="85" rx="8" ry="6" fill="var(--koala)"/></svg>
+    <div class="herotext"><h2 id="hello"></h2><p id="helloSub"></p></div>
+    <h3>Hur länge vill du plugga idag?</h3>
+    <div class="durs" id="durs"></div>
+    <p class="small muted" id="todayNote"></p>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2>Var poängen finns</h2>
+      <span class="small muted" id="basisLabel"></span>
+    </div>
+    <div id="secs"></div>
+    <div class="legend"><span class="l1">Senaste provet</span><span class="l2">Provet innan</span><span class="l3">Behövs för målet</span></div>
+    <p class="small muted" id="needNote"></p>
+  </div>
+  <div class="card">
+    <h2>Vägen till provet</h2>
+    <div class="phases" id="phases"></div>
+  </div>
+  <div class="card">
+    <h2>Mål</h2>
+    <div class="formgrid">
+      <label>Målpoäng<input class="autosave" type="number" id="setTarget" min="0.1" max="2" step="0.1"></label>
+      <label>Provdatum<input class="autosave" type="date" id="setExam"></label>
+    </div>
+    <p class="small muted">Passen räknas om direkt när du ändrar. Vårens prov är lördag 10 april 2027.</p>
+  </div>
+</section>
+
+<section class="view" id="v-plan">
+  <div class="tiles" id="planTiles"></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2>Dag för dag</h2><span id="planStatus"></span></div>
+    <p class="small muted">Siffrorna är minuter. Tryck på en dag för att ändra den: lång bussresa, ledig dag eller något däremellan. Resten av dagarna räknas om så att totalen håller.</p>
+    <div class="chips" id="dayEdit"></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend"><span class="la">Borta</span><span class="lf">Ändrad av dig</span></div>
+  </div>
+  <div class="card">
+    <h2>Hållpunkter</h2>
+    <ul class="miles" id="miles"></ul>
+  </div>
+  <div class="card">
+    <h2>Förutsättningar</h2>
+    <div class="formgrid">
+      <label>Timmar totalt<input class="autosave" type="number" id="planHours" min="10" max="600" step="5"></label>
+      <label>Borta från<input class="autosave" type="date" id="awayFrom"></label>
+      <label>Borta till<input class="autosave" type="date" id="awayTo"></label>
+      <label>Takt när du är borta<select class="autosave" id="awayPace"><option value="0.4">Lugn, 40 % av en dag hemma</option><option value="0.6">Lagom, 60 %</option><option value="0.8">Hög, 80 %</option><option value="1">Som hemma</option></select></label>
+    </div>
+    <p class="small muted" id="hoursNote"></p>
+  </div>
+</section>
+
+<section class="view" id="v-trana">
+  <p class="muted">En omgång i taget på ett delprov du väljer själv. Passen under Idag blandar åt dig.</p>
+  <div id="modeList" class="modes"></div>
+  <p class="small muted">Texterna i LÄS, ELF och DTK är få och tar slut fort. När du känner igen dem är det gamla prov som gäller för de delarna.</p>
+</section>
+
+<section class="view" id="v-prov">
+  <div class="card">
+    <h2>Digitalt övningspass</h2>
+    <p class="small muted">Provformat med klocka och utan facit förrän du lämnar in. Kortare än ett riktigt pass på 55 minuter.</p>
+    <div class="modes">
+      <button class="mode" data-test="v"><span class="chip info">Verbalt</span><b>32 uppgifter · 35 min</b><span>ORD 10, LÄS 6, MEK 10, ELF 6</span></button>
+      <button class="mode" data-test="k"><span class="chip info">Kvantitativt</span><b>34 uppgifter · 42 min</b><span>XYZ 12, KVA 10, NOG 6, DTK 6</span></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>På papper</h2>
+    <p>Riktiga gamla prov är det bästa du kan skriva ut. De finns som pdf med facit på <a href="https://www.studera.nu/hogskoleprov/">studera.nu</a>. Gör ett pass på 55 minuter och för in resultatet här nedanför.</p>
+    <div class="row" id="printRow" hidden>
+      <button data-print="v">Ladda ner verbalt övningspass</button>
+      <button data-print="k">Ladda ner kvantitativt övningspass</button>
+    </div>
+    <p class="small muted" id="dlMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Logga ett delprov ur ett gammalt prov</h2>
+    <form class="formgrid" id="fSess">
+      <label>Delprov<select id="sSec"></select></label>
+      <label>Rätt<input type="number" id="sRight" min="0" max="40" required></label>
+      <label>Av<input type="number" id="sTotal" min="1" max="40" required></label>
+      <label>Minuter<input type="number" id="sMin" min="1" max="300" required></label>
+      <label>Datum<input type="date" id="sDate" required></label>
+      <button class="primary" type="submit">Spara</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Logga ett helt prov</h2>
+    <p class="small muted">Antal rätt per delprov. Uppskattad normerad poäng räknas ut åt dig, och planen utgår från ditt senaste prov.</p>
+    <form id="fTest" style="display:flex;flex-direction:column;gap:12px">
+      <div class="formgrid">
+        <label>Namn<input type="text" id="tName" placeholder="t.ex. Hösten 2024, övning" maxlength="60" required></label>
+        <label>Datum<input type="date" id="tDate" required></label>
+      </div>
+      <div class="formgrid">
+        <label>ORD /20<input type="number" id="tORD" min="0" max="20" required></label>
+        <label>LÄS /20<input type="number" id="tLAS" min="0" max="20" required></label>
+        <label>MEK /20<input type="number" id="tMEK" min="0" max="20" required></label>
+        <label>ELF /20<input type="number" id="tELF" min="0" max="20" required></label>
+        <label>XYZ /24<input type="number" id="tXYZ" min="0" max="24" required></label>
+        <label>KVA /20<input type="number" id="tKVA" min="0" max="20" required></label>
+        <label>NOG /12<input type="number" id="tNOG" min="0" max="12" required></label>
+        <label>DTK /24<input type="number" id="tDTK" min="0" max="24" required></label>
+      </div>
+      <div><button class="primary" type="submit">Spara prov</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="view" id="v-framsteg">
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 id="lvlTitle"></h2><span class="small muted num" id="lvlText"></span></div>
+    <div class="prog"><i id="lvlBar"></i></div>
+  </div>
+  <div class="card">
+    <h2>Prov</h2>
+    <div id="trend"></div>
+    <div class="scroll" id="testTable"></div>
+  </div>
+  <div class="card">
+    <h2>Träffsäkerhet per delprov</h2>
+    <div id="acc"></div>
+  </div>
+  <div class="card">
+    <h2>Senaste passen</h2>
+    <div class="scroll" id="sessTable"></div>
+  </div>
+</section>
+
+<!-- STRATEGI -->
+<section class="view" id="v-strategi">
+  <div class="card">
+    <h2>Så är provet upplagt</h2>
+    <p>Fem pass på 55 minuter med 40 uppgifter var. Fyra räknas, två verbala och två kvantitativa, och ett är ett utprövningspass som inte räknas. Du vet inte vilket, så gör alla på allvar. Det finns inga minuspoäng: lämna aldrig en uppgift tom.</p>
+    <div class="scroll"><table>
+      <tr><th>Verbalt pass</th><th class="r">Uppgifter</th><th class="r">Riktmärke</th><th>Kvantitativt pass</th><th class="r">Uppgifter</th><th class="r">Riktmärke</th></tr>
+      <tr><td>ORD</td><td class="r">10</td><td class="r">3 min</td><td>XYZ</td><td class="r">12</td><td class="r">12 min</td></tr>
+      <tr><td>LÄS</td><td class="r">10</td><td class="r">22 min</td><td>KVA</td><td class="r">10</td><td class="r">10 min</td></tr>
+      <tr><td>MEK</td><td class="r">10</td><td class="r">8 min</td><td>NOG</td><td class="r">6</td><td class="r">10 min</td></tr>
+      <tr><td>ELF</td><td class="r">10</td><td class="r">20 min</td><td>DTK</td><td class="r">12</td><td class="r">23 min</td></tr>
+    </table></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>XYZ</h2><ul class="tight">
+      <li>Dina resultat ligger på gissningsnivå här, så det är grunderna som saknas, inte tempot. Börja med bråk, procent, potenser, ekvationer och enkel geometri.</li>
+      <li>Pröva svarsalternativen i uppgiften när du inte ser en lösning. Ofta går det fortare än att räkna.</li>
+      <li>Fastnar du efter en minut: gissa, markera och gå vidare.</li>
+    </ul></div>
+    <div class="card"><h2>ORD</h2><ul class="tight">
+      <li>Rent ordförråd. Tio minuter ordkort varje dag slår två timmar på söndagen.</li>
+      <li>Skriv upp varje ord du inte kan från gamla prov. Samma ord kommer tillbaka.</li>
+      <li>På provet: svara på magkänsla, högst 20 sekunder per ord. Tiden du sparar går till LÄS.</li>
+    </ul></div>
+    <div class="card"><h2>MEK</h2><ul class="tight">
+      <li>Läs hela meningen och gissa ett eget ord innan du tittar på alternativen.</li>
+      <li>Leta efter signalord: trots, eftersom, däremot, alltså. De avgör om luckan ska hålla med eller säga emot.</li>
+      <li>Med flera luckor: stryk alternativ där en av luckorna är fel, då faller hela alternativet.</li>
+    </ul></div>
+    <div class="card"><h2>NOG</h2><ul class="tight">
+      <li>Du ska inte räkna ut svaret, bara avgöra om det går att räkna ut.</li>
+      <li>Testa alltid (1) ensam, sedan (2) ensam, och först därefter tillsammans.</li>
+      <li>Räkna obekanta och ekvationer. Se upp med x² som ger två lösningar.</li>
+    </ul></div>
+    <div class="card"><h2>KVA</h2><ul class="tight">
+      <li>Sätt in tal: ett positivt, ett negativt, noll och ett bråk mellan 0 och 1. Ger de olika utfall är svaret D.</li>
+      <li>Förenkla båda kvantiteterna på samma sätt i stället för att räkna ut dem.</li>
+    </ul></div>
+    <div class="card"><h2>LÄS, ELF och DTK</h2><ul class="tight">
+      <li>LÄS och ELF: läs frågan först, sedan texten. Svaret ska stå i texten, inte i din egen kunskap.</li>
+      <li>ELF: läs något på engelska tio minuter om dagen, helst artiklar i facktexttonen provet använder.</li>
+      <li>DTK: läs rubrik, axlar och enheter innan du läser frågan. Avrunda grovt, alternativen ligger sällan nära varandra.</li>
+    </ul></div>
+  </div>
+  <div class="card">
+    <h2>Gamla prov</h2>
+    <p>Gamla prov med facit finns på <a href="https://www.studera.nu/hogskoleprov/">studera.nu</a>. Gör dem på tid, rätta, och gå igenom varje fel tills du kan förklara varför rätt svar är rätt. Det är i felgenomgången poängen kommer.</p>
+  </div>
+</section>
+
+<section id="runner" hidden>
+  <div class="card quiz" id="quiz">
+    <div class="qhead"><span id="qTitle"></span><span><span class="combo" id="qCombo"></span> <span class="num" id="qTimer"></span> · <span class="num" id="qProg"></span></span></div>
+    <div class="prog"><i id="qBar"></i></div>
+    <div class="ctx" id="qCtx" hidden></div>
+    <div class="qtext" id="qText"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="explain" id="qEx" hidden></div>
+    <div class="row">
+      <button class="primary" id="qNext" hidden>Nästa</button>
+      <button id="qQuit">Avsluta</button>
+      <span class="small muted">Tangenterna 1–5 svarar, Enter går vidare.</span>
+    </div>
+  </div>
+  <div class="card" id="quizDone" hidden>
+    <div class="row"><svg class="koala big" viewBox="0 0 64 56" aria-hidden="true"><circle cx="12" cy="18" r="12" fill="var(--koala)"/><circle cx="52" cy="18" r="12" fill="var(--koala)"/><circle cx="12" cy="18" r="6.5" fill="var(--koala-in)"/><circle cx="52" cy="18" r="6.5" fill="var(--koala-in)"/><ellipse cx="32" cy="32" rx="21" ry="20" fill="var(--koala)"/><circle cx="18" cy="38" r="3.6" fill="var(--koala-in)"/><circle cx="46" cy="38" r="3.6" fill="var(--koala-in)"/><circle cx="23" cy="28" r="2.8" fill="var(--koala-face)"/><circle cx="41" cy="28" r="2.8" fill="var(--koala-face)"/><circle cx="24" cy="27" r=".9" fill="#fff"/><circle cx="42" cy="27" r=".9" fill="#fff"/><ellipse cx="32" cy="35" rx="5" ry="6.5" fill="var(--koala-face)"/><path d="M27 45 Q32 49 37 45" stroke="var(--koala-face)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><h2 id="doneTitle"></h2></div>
+    <p id="doneText"></p>
+    <div class="scroll" id="doneTable"></div>
+    <div id="doneMiss"></div>
+    <div class="row"><button class="primary" id="doneBack">Klar</button></div>
+  </div>
+</section>
+<span class="small muted" id="sync">Laddar sparad data…</span>
+</div>
+
+<script>
+"use strict";
+/* ---------- data ---------- */
+const SEC={
+  ORD:{label:'ORD',name:'Ordförståelse',max:20,half:'v',train:1.0},
+  LAS:{label:'LÄS',name:'Läsförståelse',max:20,half:'v',train:0.4},
+  MEK:{label:'MEK',name:'Meningskomplettering',max:20,half:'v',train:0.7},
+  ELF:{label:'ELF',name:'Engelsk läsförståelse',max:20,half:'v',train:0.5},
+  XYZ:{label:'XYZ',name:'Matematisk problemlösning',max:24,half:'k',train:1.0},
+  KVA:{label:'KVA',name:'Kvantitativa jämförelser',max:20,half:'k',train:0.9},
+  NOG:{label:'NOG',name:'Kvantitativa resonemang',max:12,half:'k',train:0.8},
+  DTK:{label:'DTK',name:'Diagram, tabeller, kartor',max:24,half:'k',train:0.6}
+};
+const KEYS=Object.keys(SEC);
+/* Ungefärlig normering: antal rätt av 80 -> normerad poäng. Varierar mellan prov. */
+const NORM={
+  v:[[20,0],[26,.3],[30,.4],[34,.5],[40,.7],[47,1],[55,1.3],[63,1.6],[70,1.8],[76,2]],
+  k:[[15,0],[22,.3],[27,.5],[32,.6],[36,.7],[42,1],[50,1.3],[58,1.6],[66,1.8],[73,2]]
+};
+function interp(t,x,a,b){if(x<=t[0][a])return t[0][b];for(let i=1;i<t.length;i++){if(x<=t[i][a]){const p=t[i-1],q=t[i];return p[b]+(q[b]-p[b])*(x-p[a])/(q[a]-p[a])}}return t[t.length-1][b]}
+const estNorm=(half,raw)=>Math.round(interp(NORM[half],raw,0,1)*10)/10;
+const needRaw=(half,norm)=>interp(NORM[half],norm,1,0);
+
+const LS='hp-plugget-v2';
+let S={profiles:[],tests:[],sessions:[],srs:{}},cur=null;
+let db=null,dbLoaded=false,queue=[],dl=null;
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dstr(d)};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+const fmt1=n=>(Math.round(n*100)/100).toFixed(Math.round(n*100)%10?2:1).replace('.',',');
+const $=id=>document.getElementById(id);
+const strip=s=>String(s).replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+
+const P=()=>S.profiles.find(p=>p.id==='edvard')||S.profiles[0]||(S.profiles.push({id:'edvard',name:'Edvard',target:1,exam:'2027-04-10'}),S.profiles[0]);
+const SR=()=>{const p=P();if(!p)return {};return S.srs[p.id]||(S.srs[p.id]={})};
+const mine=a=>{const p=P();return p?a.filter(x=>x.pid===p.id):[]};
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));if(cur)localStorage.setItem(LS+'-cur',cur)}catch(e){}}
+const SEED={profiles:[{id:'edvard',name:'Edvard',target:1,exam:'2027-04-10',plan:{start:'2026-12-26',hours:50,awayFrom:'2027-01-31',awayTo:'2027-03-06',pace:0.6,days:{}}}],
+  tests:[{id:'vt2025',pid:'edvard',name:'Högskoleprovet vår 2025',date:'2025-04-05',r:{ORD:6,LAS:11,MEK:6,ELF:7,XYZ:7,KVA:5,NOG:8,DTK:12},norm:{v:.4,k:.6,t:.5}},
+         {id:'vt2026',pid:'edvard',name:'Högskoleprovet vår 2026',date:'2026-04-18',r:{ORD:7,LAS:10,MEK:6,ELF:11,XYZ:6,KVA:11,NOG:5,DTK:14},norm:{v:.5,k:.7,t:.6}}]};
+function loadLocal(){let got=false;try{const d=JSON.parse(localStorage.getItem(LS));if(d&&typeof d==='object'){got=true;for(const k of ['profiles','tests','sessions','srs'])if(d[k])S[k]=d[k]}}catch(e){}if(!got){S.profiles=SEED.profiles;S.tests=SEED.tests}}
+function cleanSrs(pid){const o={},s=S.srs[pid]||{};for(const k in s)o[k]={b:s[k].b,d:s[k].d};return o}
+function write(path,data){ // data===null -> ta bort
+  saveLocal();
+  if(!db||!dbLoaded){queue.push([path,data]);return}
+  const p=data===null?db.doc(path).delete():db.doc(path).set(data);
+  Promise.resolve(p).catch(()=>{$('sync').textContent='Kunde inte spara till kontot. Ändringen finns kvar i den här webbläsaren.'});
+}
+const writeSrs=pid=>write('srs/'+pid,{pid,words:cleanSrs(pid)});
+async function initDb(){
+  const use=window.claude&&window.claude.use?n=>window.claude.use(n):null;
+  if(use)use('downloads').then(d=>{dl=d;renderProv()}).catch(()=>{});
+  try{db=use?await use('db'):null}catch(e){db=null}
+  if(!db){$('sync').textContent='Sparas i den här webbläsaren.';if(!use){dl={save:f=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.data],{type:'text/html'}));a.download=f.filename;document.body.appendChild(a);a.click();a.remove();return Promise.resolve()}};renderProv()}return}
+  try{
+    const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000));
+    const [pr,te,se,sr]=await Promise.race([Promise.all([
+      db.collection('profiles').get(),db.collection('tests').get(),db.collection('sessions').get(),db.collection('srs').get()]),timeout]);
+    const pend=queue,local=S.srs;queue=[];
+    const rs={};sr.docs.forEach(d=>{const x=d.data();if(x&&x.pid)rs[x.pid]=Object.assign({},x.words)});
+    for(const [path] of pend){const [col,pid]=path.split('/');if(col==='srs'&&local[pid])for(const w in local[pid])if(local[pid][w]._d)(rs[pid]=rs[pid]||{})[w]={b:local[pid][w].b,d:local[pid][w].d}}
+    S.profiles=pr.docs.map(d=>Object.assign({},d.data()));
+    S.tests=te.docs.map(d=>Object.assign({},d.data()));
+    S.sessions=se.docs.map(d=>Object.assign({},d.data()));
+    S.srs=rs;dbLoaded=true;
+    for(const [path,data] of pend){
+      const [col,id]=path.split('/');
+      if(col==='srs'){writeSrs(id);continue}
+      S[col]=S[col].filter(x=>x.id!==id);if(data)S[col].push(data);write(path,data);
+    }
+    saveLocal();$('sync').textContent='Sparas i ditt konto.';renderAll();
+  }catch(e){db=null;$('sync').textContent='Kontot svarade inte. Sparas i den här webbläsaren.'}
+}
+
+/* ---------- analys ---------- */
+const sortedTests=()=>mine(S.tests).sort((a,b)=>a.date<b.date?-1:1);
+function testNorm(t){
+  if(t.norm)return t.norm;
+  const v=t.r.ORD+t.r.LAS+t.r.MEK+t.r.ELF,k=t.r.XYZ+t.r.KVA+t.r.NOG+t.r.DTK;
+  const nv=estNorm('v',v),nk=estNorm('k',k);
+  return {v:nv,k:nk,t:Math.round((nv+nk)/2*20)/20,est:true};
+}
+function analysis(){
+  const ts=sortedTests(),last=ts[ts.length-1],prev=ts[ts.length-2],tg=P()?P().target:1;
+  const share={v:needRaw('v',tg)/80,k:needRaw('k',tg)/80};
+  const rows=KEYS.map(k=>{
+    const m=SEC[k],cur=last?last.r[k]:null,need=Math.min(m.max,Math.ceil(share[m.half]*m.max));
+    const gap=cur==null?0.3:Math.max(0.05,(need-cur)/m.max);
+    return {k,cur,prev:prev?prev.r[k]:null,need,miss:cur==null?null:Math.max(0,need-cur),w:gap*m.train*m.max};
+  });
+  return {rows,last,prev};
+}
+function phaseInfo(){
+  const left=dayDiff(today(),P()?P().exam:'2027-04-10'),p=left>70?0:left>28?1:2;
+  return {left,p,list:[
+    {t:'Grunder',d:'Fram till tio veckor före provet. Ordkort varje dag och mattegrunderna tills de sitter.'},
+    {t:'Delprov på tid',d:'Tio till fyra veckor före. Delprov ur gamla prov med klocka, och felgenomgång efter varje.'},
+    {t:'Hela prov',d:'Sista fyra veckorna. Ett helt gammalt prov i veckan under provförhållanden, resten repetition.'}]};
+}
+function streak(){const days=new Set(mine(S.sessions).map(s=>s.date));let d=today(),n=0;if(!days.has(d))d=addDays(d,-1);while(days.has(d)){n++;d=addDays(d,-1)}return n}
+function logSession(o){const s=Object.assign({id:uid(),pid:P().id,date:today()},o);S.sessions.push(s);write('sessions/'+s.id,s);return s}
+const totalXp=()=>mine(S.sessions).reduce((a,s)=>a+(s.xp||0),0);
+const LVL=300,LVLN=['Koalaunge','Bladtuggare','Grenklättrare','Trädkramare','Eukalyptuskännare','Trädtoppskoala','Koalamästare'];
+const lvlName=l=>LVLN[Math.min(l,LVLN.length)-1];
+
+/* ---------- ord ---------- */
+const WORDS=`abdikera|avsäga sig tronen
+abrupt|plötslig
+ackurat|ytterst noggrann
+adekvat|fullt passande
+affekterad|tillgjord
+alludera|anspela
+ambivalent|kluven
+anakronism|något som hamnat i fel tid
+analog|motsvarande
+animositet|fientlig stämning
+apati|likgiltighet
+arbiträr|godtycklig
+asketisk|strängt avhållsam
+aversion|stark motvilja
+avog|ovänligt inställd
+bagatell|småsak
+belamra|fylla med saker som är i vägen
+benägen|villig
+benhård|omutligt sträng
+beskäftig|påfluget hjälpsam
+bestört|djupt chockad
+betänklig|oroväckande
+bisarr|mycket underlig
+blasfemi|hädelse
+blid|mild och vänlig
+brysk|barsk och tvär
+burdus|ohyfsat rakt på sak
+dekadent|i moraliskt förfall
+delegera|överlåta en uppgift åt någon annan
+dementera|förneka en uppgift
+devalvera|sänka värdet på
+diffus|otydlig
+diger|tjock och omfångsrik
+diskrepans|bristande överensstämmelse
+disparat|helt olikartad
+dogmatisk|som håller fast vid lärosatser utan att ifrågasätta
+dråplig|väldigt komisk
+dubiös|tvivelaktig
+dväljas|vistas
+efemär|flyktig och kortlivad
+eklatant|slående
+emfas|eftertryck
+empiri|erfarenhet som grund för kunskap
+enfaldig|dum
+epitet|beskrivande benämning
+esoterisk|bara begriplig för invigda
+eufemism|förskönande omskrivning
+evident|uppenbar
+exalterad|uppspelt och upphetsad
+fadäs|pinsamt misstag
+fager|vacker
+fallera|misslyckas
+fatal|ödesdiger
+fiktiv|påhittad
+florera|förekomma rikligt
+frapperande|påfallande
+frenetisk|ursinnigt ivrig
+fryntlig|gladlynt
+förbehållslös|utan villkor
+föresats|fast beslut
+försagd|tafatt och tillbakadragen
+förtörna|göra arg
+grannlaga|som kräver finkänslighet
+gruvlig|förskräcklig
+gäckande|retsamt undflyende
+gängse|allmänt bruklig
+halsstarrig|envis
+harang|långt och omständligt tal
+hugskott|plötsligt infall
+hybris|övermod
+idog|flitig
+illuster|lysande och berömd
+impertinent|näsvis
+implicit|underförstådd
+indignerad|förnärmad och harmsen
+indolent|slö och oföretagsam
+infam|skamlig och illasinnad
+inkognito|under hemlig identitet
+insinuera|antyda något nedsättande
+jovialisk|gemytlig
+jämka|anpassa genom att ge efter lite
+kapitulera|sträcka vapen
+karg|ofruktbar och mager
+klandra|kritisera
+klenod|dyrbart föremål
+knapphändig|ofullständig och mager
+koherent|sammanhängande
+kolportera|sprida vidare
+konsensus|samförstånd
+kontemplation|djup begrundan
+kontrovers|tvist
+konvergera|närma sig varandra
+kuva|tvinga till lydnad
+lakonisk|ordknapp
+latent|dold men möjlig att väcka
+letargi|dvalliknande slöhet
+ljum|svagt varm
+lukrativ|inkomstbringande
+lynnig|med växlande humör
+malplacerad|opassande i sammanhanget
+mankera|fattas
+mecenat|person som ekonomiskt stöder konstnärer
+melankoli|svårmod
+mondän|elegant och världsvan
+mödosam|ansträngande
+nedlåtande|överlägsen i sitt sätt
+nitisk|ivrig och plikttrogen
+nonchalant|vårdslöst obekymrad
+notorisk|allmänt känd för något dåligt
+obsolet|föråldrad
+obstinat|trotsig
+ombonad|hemtrevlig
+opportun|läglig
+ostentativ|demonstrativ
+panegyrik|överdrivet lovtal
+paradox|skenbar motsägelse
+parafras|fri återgivning av en text
+pedant|petig person
+pekuniär|som gäller pengar
+pittoresk|målerisk
+plagiera|efterapa och utge som sitt eget
+plausibel|rimlig
+polemik|häftig debatt
+pragmatisk|praktiskt inriktad
+prekär|brydsam
+pretentiös|anspråksfull
+prosaisk|vardaglig och fantasilös
+prudentlig|ytterst prydlig
+påver|ynklig och fattig
+rabulist|uppviglare
+rekapitulera|kort upprepa huvuddragen
+rekyl|bakåtstöt
+relevant|av betydelse i sammanhanget
+resignera|uppgivet finna sig i något
+respit|uppskov
+restriktiv|återhållsam
+rudimentär|outvecklad
+sardonisk|bittert hånfull
+sekulär|icke-religiös
+servil|inställsam och krypande
+skrupler|samvetsbetänkligheter
+skönja|urskilja svagt
+snarlik|nästan likadan
+sofistikerad|förfinad
+solitär|ensamlevande
+sporadisk|som förekommer då och då
+stagnera|stanna i utvecklingen
+stringent|logiskt följdriktig
+subtil|hårfin
+sävlig|långsam och lugn
+tangera|beröra
+trivial|banal
+träta|gräla
+tröstlös|hopplös
+tvetydig|som kan tolkas på flera sätt
+undfallande|eftergiven
+urskillning|gott omdöme
+utmärgad|mycket avmagrad
+vankelmodig|obeslutsam
+vansklig|riskabel
+vederhäftig|pålitlig
+vidlyftig|omfattande och omständlig
+vindla|slingra sig
+vresig|sur och ovänlig
+vurma|vara mycket förtjust i
+vämjelig|äcklig
+ymnig|riklig
+yvig|vid och buskig
+åsidosätta|inte ta hänsyn till
+överseende|tolerant`.split('\n').map(l=>{const [w,d]=l.split('|');return {w,d}});
+const BOX_DAYS=[0,1,3,7,14,30];
+function ordQuestions(n){
+  const t=today(),due=[],fresh=[];
+  WORDS.forEach((x,i)=>{const s=SR()[x.w];if(!s)fresh.push(i);else if(s.d<=t)due.push(i)});
+  shuffle(due);shuffle(fresh);
+  let ids=due.slice(0,n);ids=ids.concat(fresh.slice(0,n-ids.length));
+  if(ids.length<n){const rest=shuffle(WORDS.map((_,i)=>i).filter(i=>!ids.includes(i)));ids=ids.concat(rest.slice(0,n-ids.length))}
+  return shuffle(ids).map(i=>{
+    const x=WORDS[i],o=[x.d];
+    while(o.length<5){const y=pick(WORDS).d;if(!o.includes(y))o.push(y)}
+    shuffle(o);
+    return {q:esc(x.w),opts:o,ans:o.indexOf(x.d),ex:'<b>'+esc(x.w)+'</b> betyder '+esc(x.d)+'.',word:x.w,miss:x.w+' = '+x.d};
+  });
+}
+function ordAnswer(q,ok){
+  const s=SR()[q.word]||{b:0};
+  s.b=ok?Math.min(5,s.b+1):1;s.d=addDays(today(),ok?BOX_DAYS[s.b]:0);if(!dbLoaded)s._d=1;
+  SR()[q.word]=s;
+}
+function ordStats(){let learned=0,seen=0,due=0;const t=today();for(const x of WORDS){const s=SR()[x.w];if(s){seen++;if(s.b>=3)learned++;if(s.d<=t)due++}}return {learned,seen,due}}
+
+/* ---------- mek ---------- */
+const MEK=[
+['Trots att förslaget fick hård kritik valde styrelsen att ____ sitt beslut.',['vidhålla','ompröva','förkasta','avslöja'],'”Trots” kräver att styrelsen gör motsatsen till vad kritiken talar för.'],
+['Forskarnas resultat var så ____ att ingen kunde dra några säkra slutsatser.',['motstridiga','entydiga','övertygande','grundliga'],'Följden är att slutsatser inte kan dras, alltså måste resultaten peka åt olika håll.'],
+['Hon är känd för sin ____; hon säger aldrig mer än vad som behövs.',['ordknapphet','vältalighet','nyfikenhet','frikostighet'],'Det som står efter semikolonet förklarar ordet i luckan.'],
+['Eftersom bevisen var ____ friades den åtalade.',['otillräckliga','överväldigande','entydiga','graverande'],'”Eftersom” ger orsaken till friandet: bevisen räckte inte.'],
+['Den nya lagen ska ____ kommunernas möjligheter att ta ut avgifter, vilket väntas minska deras intäkter.',['begränsa','utöka','förtydliga','garantera'],'Minskade intäkter följer bara om möjligheterna blir färre.'],
+['Författaren beskriver miljön så ____ att läsaren ser den framför sig, medan personerna förblir ____.',['detaljerat – konturlösa','slarvigt – levande','utförligt – tydliga','kortfattat – anonyma'],'Första luckan ska göra miljön synlig, och ”medan” kräver en motsats i den andra.'],
+['Företaget har länge ____ kritiken, men nu tvingas ledningen ____ att problemen är verkliga.',['avfärdat – medge','bemött – förneka','välkomnat – erkänna','ignorerat – dölja'],'”Men nu tvingas” visar en vändning: från att vifta bort till att erkänna.'],
+['Att metoden är billig är ingen ____ för att den också är effektiv.',['garanti','orsak','ursäkt','följd'],'Meningen säger att det ena inte säkert leder till det andra.'],
+['Rapporten bygger på ____ uppgifter och bör därför tolkas med försiktighet.',['preliminära','fastställda','omfattande','granskade'],'Försiktighet behövs bara om uppgifterna är osäkra.'],
+['Kommunens satsning fick ____ effekt: i stället för att minska ökade biltrafiken.',['motsatt','avsedd','marginell','varaktig'],'Efter kolonet beskrivs att resultatet blev tvärtom.'],
+['Hans argument var ____ uppbyggt; varje påstående följde logiskt av det föregående.',['stringent','vidlyftigt','godtyckligt','lättvindigt'],'Stringent betyder logiskt följdriktig, vilket är precis vad andra satsen beskriver.'],
+['Intresset för utställningen var så ____ att museet förlängde den med två månader.',['stort','svalt','ojämnt','flyktigt'],'En förlängning förutsätter att många ville komma.'],
+['Eftersom vittnets uppgifter inte gick att ____ lade polisen ned utredningen.',['styrka','bestrida','glömma','förvränga'],'Att styrka något är att bevisa det. Utan bevis läggs utredningen ned.'],
+['Språket förändras ____; det som i dag uppfattas som fel kan om femtio år vara helt ____.',['ständigt – accepterat','sällan – föråldrat','långsamt – otänkbart','knappast – vedertaget'],'Andra satsen är ett exempel på förändring, så första luckan måste bekräfta att förändring sker.'],
+['Trots sin ____ ålder var han förvånansvärt vig.',['aktningsvärda','ringa','späda','ungefärliga'],'”Trots” och ”förvånansvärt” visar att åldern är hög.'],
+['Debatten blev ____ eftersom deltagarna i grunden var överens.',['tam','hätsk','utdragen','polariserad'],'Är alla överens blir det ingen strid.'],
+['Kritikerna var ____: några hyllade filmen, andra sågade den.',['oeniga','samstämmiga','ointresserade','skoningslösa'],'Efter kolonet beskrivs två motsatta läger.'],
+['Åtgärden var tänkt som ____, men den har nu gällt i över tio år.',['tillfällig','slutgiltig','frivillig','kostsam'],'”Men” ställer tio år mot något som skulle vara kortvarigt.']
+];
+function mekQuestions(n){return shuffle(MEK.slice()).slice(0,n).map(m=>{const o=shuffle(m[1].slice());return {q:esc(m[0]),opts:o,ans:o.indexOf(m[1][0]),ex:esc(m[2]),miss:m[0].replace(/____/g,'…')+' → '+m[1][0]}})}
+
+/* ---------- matte ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function fr(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?String(n).replace('-','−'):String(n).replace('-','−')+'/'+d}
+const neg=n=>fmt(n).replace('-','−');
+function mk(q,c,ds,ex,suffix){
+  suffix=suffix||'';const num=typeof c==='number';
+  const f=v=>(typeof v==='number'?neg(v):v)+suffix,o=[f(c)];
+  for(const d of ds){const s=f(d);if(!o.includes(s)&&o.length<4&&!(typeof d==='number'&&!isFinite(d)))o.push(s)}
+  let k=1;while(o.length<4){const s=num?f(c+k*(k%2?1:-1)*Math.max(1,Math.round(Math.abs(c)/10))):f(c)+' '+k;if(!o.includes(s))o.push(s);k++}
+  const cs=o[0];
+  if(num)o.sort((a,b)=>parseFloat(a.replace('−','-').replace(',','.'))-parseFloat(b.replace('−','-').replace(',','.')));else shuffle(o);
+  return {q,opts:o,ans:o.indexOf(cs),ex,miss:q.replace(/<[^>]+>/g,'')+' → '+cs.replace(/<[^>]+>/g,'')};
+}
+const lin=(k,m)=>(k===1?'':k===-1?'−':neg(k))+'x'+(m===0?'':m>0?' + '+m:' − '+(-m));
+const XYZ=[
+()=>{const p=pick([5,10,15,20,25,30,40,60,75]),N=pick([40,60,80,120,160,200,240,360,400]),c=p*N/100;
+  return mk('Vad är '+p+' % av '+N+'?',c,[c*2,c/2,c+N/10,N/p],p+' % är '+fmt(p/100)+'. '+fmt(p/100)+' · '+N+' = '+fmt(c)+'.')},
+()=>{const a=pick([40,50,80,120,200,250]),p=pick([10,20,25,30,50]),up=Math.random()<.5,b=a*(1+(up?p:-p)/100),d=Math.abs(b-a);
+  return mk('En vara kostar '+a+' kr. Priset '+(up?'höjs':'sänks')+' till '+fmt(b)+' kr. Med hur många procent ändras priset?',p,[d,Math.round(100*d/b),p+5,p*2],'Ändringen är '+fmt(d)+' kr. Dela med det gamla priset: '+fmt(d)+' / '+a+' = '+fmt(p/100)+' = '+p+' %.',' %')},
+()=>{const b=pick([2,3,4,5,6]),d=pick([3,4,5,6,8].filter(x=>x!==b)),a=ri(1,b-1),c=ri(1,d-1),ans=fr(a*d+c*b,b*d);
+  return mk('Vad är '+a+'/'+b+' + '+c+'/'+d+'?',ans,[fr(a+c,b+d),fr(a*c,b*d),fr(a+c,b*d),fr(a*d+c*b+1,b*d)],'Gör liknämnigt: '+a*d+'/'+b*d+' + '+c*b+'/'+b*d+' = '+(a*d+c*b)+'/'+b*d+(ans!==(a*d+c*b)+'/'+b*d?' = '+ans:'')+'.')},
+()=>{const x=pick([-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9]),a=ri(2,7),b=pick([-9,-7,-5,-4,-3,3,4,5,6,8]),c=a*x+b;
+  return mk('Lös ekvationen '+lin(a,b)+' = '+neg(c)+'. Vad är x?',x,[-x,x+1,x-2,c-b],'Flytta över '+neg(b)+': '+a+'x = '+neg(c-b)+'. Dela med '+a+': x = '+neg(x)+'.')},
+()=>{const a=ri(2,6),b=ri(2,6),c=ri(1,4),e=a+b-c,cand=[a+b+c,a*b-c,a*b,e+1,e-1,e+2].filter(v=>v!==e),p=v=>'2<sup>'+neg(v)+'</sup>';
+  return mk('Vad är 2<sup>'+a+'</sup> · 2<sup>'+b+'</sup> / 2<sup>'+c+'</sup>?',p(e),[...new Set(cand)].map(p),'Vid multiplikation adderas exponenterna, vid division subtraheras de: '+a+' + '+b+' − '+c+' = '+e+'.')},
+()=>{const m=ri(6,15),a=ri(2,m),b=ri(m,m+6),c=ri(3,m+2),d=4*m-a-b-c;if(d<1)return XYZ[5]();
+  return mk('Medelvärdet av fyra tal är '+m+'. Tre av talen är '+a+', '+b+' och '+c+'. Vilket är det fjärde talet?',d,[m,d+4,Math.abs(d-3)+1,3*m-a-b],'Summan av alla fyra är 4 · '+m+' = '+4*m+'. Dra bort de tre kända: '+4*m+' − '+(a+b+c)+' = '+d+'.')},
+()=>{const k=pick([-4,-3,-2,2,3,4,5]),x1=ri(-2,2),dx=ri(1,3),y1=ri(-4,6),x2=x1+dx,y2=y1+k*dx;
+  return mk('En rät linje går genom punkterna ('+neg(x1)+', '+neg(y1)+') och ('+neg(x2)+', '+neg(y2)+'). Vilken lutning har linjen?',k,[-k,y2-y1+(dx===1?1:0),k+1,k-1],'Lutningen är ändringen i y delat med ändringen i x: ('+neg(y2)+' − '+(y1<0?'('+neg(y1)+')':y1)+') / ('+neg(x2)+' − '+(x1<0?'('+neg(x1)+')':x1)+') = '+neg(k*dx)+' / '+dx+' = '+neg(k)+'.')},
+()=>{const a=ri(3,9),b=ri(a+1,14),P=2*(a+b);
+  return mk('En rektangel har omkretsen '+P+' cm. En av sidorna är '+a+' cm. Hur stor är arean?',a*b,[a*(P-a),a*(P-2*a),P*a/2,a*b+a],'Två sidor är '+a+' cm, så de andra två är ('+P+' − '+2*a+') / 2 = '+b+' cm. Arean är '+a+' · '+b+' = '+a*b+' cm².',' cm²')},
+()=>{let a=ri(1,5),b=ri(1,5);if(a===b)b=a+1;const u=pick([10,20,30,50]),T=(a+b)*u;
+  return mk('Anna och Bo delar '+T+' kr i förhållandet '+a+':'+b+'. Hur mycket får Anna?',a*u,[b*u,T/2,u,T/(a+1)],'Det är '+a+' + '+b+' = '+(a+b)+' delar, och varje del är '+T+' / '+(a+b)+' = '+u+' kr. Anna får '+a+' · '+u+' = '+a*u+' kr.',' kr')},
+()=>{const v=pick([12,15,18,24,30]),t=pick([10,20,30,40,50]),c=v*t/60;
+  return mk('En cyklist håller '+v+' km/h. Hur långt hinner hon på '+t+' minuter?',c,[v*t/10,c*2,v*t/100,c+v/6],t+' minuter är '+fr(t,60)+' timme. '+v+' · '+fr(t,60)+' = '+fmt(c)+' km.',' km')},
+()=>{const c=ri(2,4),a=c+ri(1,4),b=ri(1,6),d=ri(1,6),k=a-c,m=a*b+c*d;
+  return mk('Förenkla uttrycket '+a+'(x + '+b+') − '+c+'(x − '+d+').',lin(k,m),[lin(k,a*b-c*d),lin(k,b+d),lin(a+c,m),lin(k,m+1)],'Multiplicera in: '+a+'x + '+a*b+' − '+c+'x + '+c*d+'. Minus gånger minus blir plus. Svar: '+lin(k,m)+'.')},
+()=>{const a=ri(2,6),s=pick([-5,-4,-3,-2,2,3,4,5]),c=ri(-6,6),b=c+a*s;
+  return mk('Vilka x uppfyller olikheten −'+a+'x '+(b<0?'− '+(-b):'+ '+b)+' &gt; '+neg(c)+'?','x &lt; '+neg(s),['x &gt; '+neg(s),'x &lt; '+neg(-s),'x &gt; '+neg(-s)],'−'+a+'x &gt; '+neg(c-b)+'. När du delar med ett negativt tal vänds olikhetstecknet: x &lt; '+neg(s)+'.')}
+];
+const KVA_OPTS=['I är större än II','II är större än I','I är lika med II','Informationen är otillräcklig'];
+const kq=(pre,a,b,ans,ex)=>({q:(pre?esc(pre):'')+'<span class="kv">Kvantitet I: '+a+'</span><span class="kv">Kvantitet II: '+b+'</span>',opts:KVA_OPTS,ans,ex,miss:(pre?pre+' ':'')+'I: '+a.replace(/<[^>]+>/g,'')+', II: '+b.replace(/<[^>]+>/g,'')+' → '+KVA_OPTS[ans]});
+const cmp=(a,b)=>a>b?0:a<b?1:2;
+const KVA=[
+()=>{const p=pick([10,20,25,40]),q=pick([15,30,50,60]),sw=Math.random()<.4;if(sw)return kq('',p+' % av '+q,q+' % av '+p,2,'Båda är '+p+' · '+q+' / 100 = '+fmt(p*q/100)+'. p % av q är alltid lika med q % av p.');
+  const A=pick([40,60,80,120]),B=pick([50,90,150,200]),x=p*A/100,y=q*B/100;return kq('',p+' % av '+A,q+' % av '+B,cmp(x,y),'I är '+fmt(x)+' och II är '+fmt(y)+'.')},
+()=>{const v=pick([0,1,2]);return v===0?kq('x > 0','x²','x',3,'För x = 2 är x² större, för x = 0,5 är x större. Det går inte att avgöra.')
+  :v===1?kq('x > 1','x²','x',0,'När x är större än 1 blir x² alltid större än x.')
+  :kq('0 < x < 1','x²','x',1,'Ett tal mellan 0 och 1 blir mindre när det kvadreras, till exempel 0,5² = 0,25.')},
+()=>{const a=ri(1,6),b=ri(a+1,9),c=ri(1,6),d=ri(c+1,9);return kq('',a+'/'+b,c+'/'+d,cmp(a*d,c*b),'Korsmultiplicera: '+a+' · '+d+' = '+a*d+' och '+c+' · '+b+' = '+c*b+'.')},
+()=>{const v=pick([0,1]);return v?kq('x < 0','x³','x²',1,'x³ är negativt när x är negativt, medan x² alltid är positivt.')
+  :kq('x och y är heltal och x + y = 10','x','y',3,'x och y kan vara 3 och 7 eller 7 och 3. Det går inte att avgöra.')},
+()=>{const a=pick([4,9,16,25]),b=pick([9,16,36]);return kq('','√'+a+' + √'+b,'√'+(a+b),0,'I är '+Math.sqrt(a)+' + '+Math.sqrt(b)+' = '+(Math.sqrt(a)+Math.sqrt(b))+'. II är √'+(a+b)+' ≈ '+fmt(Math.sqrt(a+b))+'. Roten ur en summa är mindre än summan av rötterna.')},
+()=>{const a=ri(3,6),b=pick([3,4,5]),c=pick([2,3]),x=Math.pow(2,a),y=Math.pow(b,c);return kq('','2<sup>'+a+'</sup>',b+'<sup>'+c+'</sup>',cmp(x,y),'I är '+x+' och II är '+y+'.')},
+()=>{const m=ri(5,12),d=ri(1,4),n=pick([3,5]);const sum=n*m;return kq('Medelvärdet av '+n+' tal är '+m+'.','Summan av talen',String(sum+pick([-d,0,d])),-1,'')},
+()=>{const a=ri(2,9),b=ri(2,9);return kq('x > 0','('+'x + '+a+')²','x² + '+a*a,0,'(x + '+a+')² = x² + '+2*a+'x + '+a*a+'. Eftersom x är positivt tillkommer '+2*a+'x.')}
+];
+// medelvärdesvarianten behöver sitt facit uträknat
+KVA[6]=()=>{const m=ri(5,12),n=pick([3,5]),sum=n*m,o=sum+pick([-ri(1,4),0,ri(1,4)]);return kq('Medelvärdet av '+n+' tal är '+m+'.','Summan av talen',String(o),cmp(sum,o),'Summan är antal gånger medelvärde: '+n+' · '+m+' = '+sum+'.')};
+const NOG_OPTS=['i (1) men ej i (2)','i (2) men ej i (1)','i (1) tillsammans med (2)','i (1) och (2) var för sig','ej genom de båda påståendena'];
+function nq(question,s1,s2,ans,ex){ // ans: A–E som index, utifrån ordningen s1, s2
+  if(Math.random()<.5&&ans<2){[s1,s2]=[s2,s1];ans=1-ans;ex=ex.replace(/\((1|2)\)/g,(m,d)=>'('+(3-d)+')')}
+  return {q:esc(question)+'<span class="kv">(1) '+esc(s1)+'</span><span class="kv">(2) '+esc(s2)+'</span><span class="kv muted">Tillräcklig information för lösningen erhålls</span>',opts:NOG_OPTS,ans,ex:esc(ex),miss:question+' (1) '+s1+' (2) '+s2+' → '+'ABCDE'[ans]};
+}
+const NOG=[
+()=>{const x=ri(2,9),a=ri(2,5),b=ri(1,9);return nq('Vad är x?',a+'x + '+b+' = '+(a*x+b),'x² = '+x*x,0,'(1) ger en enda lösning. (2) ger två lösningar, '+x+' och −'+x+', så (2) räcker inte.')},
+()=>{const x=ri(2,9),a=ri(2,5),b=ri(1,9);return nq('x är ett positivt tal. Vad är x?',a+'x + '+b+' = '+(a*x+b),'x² = '+x*x,3,'(1) ger en lösning. Eftersom x är positivt ger även (2) bara en lösning.')},
+()=>{const bo=ri(4,15)*10,d=bo;return nq('Anna och Bo har tillsammans '+(bo*3)+' kr. Hur mycket har Anna?','Anna har '+d+' kr mer än Bo.','Bo har hälften så mycket som Anna.',3,'Summan är känd. Varje påstående ger ensamt en andra ekvation, och två ekvationer räcker för två obekanta.')},
+()=>{const a=ri(1,9),s=ri(6,20);return nq('Vad är x + y?','x − y = '+a,'2x + 2y = '+2*s,1,'(2) kan delas med 2 och ger x + y direkt. (1) säger bara skillnaden.')},
+()=>{const p=ri(3,9),e=ri(2,6);return nq('Vad kostar en penna?','3 pennor och 2 sudd kostar '+(3*p+2*e)+' kr.','2 pennor och 3 sudd kostar '+(2*p+3*e)+' kr.',2,'Två obekanta kräver två ekvationer. Var för sig räcker de inte, tillsammans gör de det.')},
+()=>nq('Är heltalet n jämnt?','3n är jämnt.','n är delbart med 3.',0,'Om 3n är jämnt måste n vara jämnt, eftersom 3 är udda. Att n är delbart med 3 säger inget: både 3 och 6 fungerar.'),
+()=>{const s=ri(9,16);return nq('Hur gammal är Erik?','Erik är äldre än Sara.','Sara är '+s+' år.',4,'Tillsammans vet du bara att Erik är äldre än '+s+' år, inte hur gammal.')},
+()=>{const k=ri(2,6),L=2*k,A=L*k;return nq('En rektangel har arean '+A+' cm². Hur lång är omkretsen?','Långsidan är '+L+' cm.','Kortsidan är hälften så lång som långsidan.',3,'Med arean känd räcker det att veta en sida, eller förhållandet mellan sidorna. Båda påståendena räcker var för sig.')},
+()=>{const a=ri(8,20),b=ri(2,12);return nq('Vad är medelvärdet av x, y och z?','x + y = '+a,'z = '+b,2,'Medelvärdet kräver summan av alla tre. (1) ger x + y och (2) ger z, så båda behövs.')},
+()=>{const p=pick([10,20,25]),n=ri(2,6)*20;return nq('Hur många elever går på skolan?',p+' % av eleverna, det vill säga '+(n*p/100)+' elever, cyklar till skolan.','Fler än hälften av eleverna går till skolan.',0,'(1) ger antalet direkt: '+(n*p/100)+' / '+fmt(p/100)+' = '+n+'. (2) ger inget antal.')}
+];
+const gen=(arr,n)=>{const out=[];let pool=[];while(out.length<n){if(!pool.length)pool=shuffle(arr.slice());out.push(pool.pop()())}return out};
+
+/* ---------- texter: LÄS, ELF, DTK ---------- */
+const LAS=[
+{ctx:'Att träd gör städer svalare är väl belagt, men en genomgång av mätningar från ett sextiotal europeiska städer visar att effekten är ojämnt fördelad. Skuggan från en enskild trädkrona sänker temperaturen i marknivå betydligt, men bara inom några meter. För att ett helt kvarter ska bli svalare krävs sammanhängande grönska, och sådan finns oftast i de stadsdelar där invånarna redan har det gott ställt. Forskarna bakom genomgången menar därför att kommuner som planterar träd där det är enklast, till exempel i befintliga parker, riskerar att förstärka skillnaderna. De föreslår i stället att nyplantering styrs dit där hårdgjorda ytor dominerar, även om det är dyrare och tekniskt svårare. Samtidigt varnar de för en övertro på träden: under långa värmeböljor med torka slutar träd att avge vatten, och då försvinner en stor del av den kylande effekten just när den behövs som mest.',qs:[
+ ['Vad är textens huvudsakliga poäng om trädens kylande effekt?',['Den är verklig men lokal och ojämnt fördelad i staden','Den är överskattad och saknar stöd i mätningar','Den beror främst på vilken trädart som planteras','Den är störst i stadsdelar med mycket hårdgjorda ytor'],'Texten bekräftar effekten i första meningen och ägnar resten åt att den bara når några meter och finns på fel ställen.'],
+ ['Varför riskerar plantering i befintliga parker att förstärka skillnaderna?',['Grönskan hamnar där det redan är grönt och välbärgat','Parkträd kyler sämre än träd längs gator','Det är dyrare än att plantera på hårdgjorda ytor','Invånarna i dessa områden motsätter sig nya träd'],'Sammanhängande grönska finns enligt texten oftast där invånarna har det gott ställt, och parkerna ligger där.'],
+ ['Vilken reservation gör forskarna?',['Träden kyler sämre under långvarig torka','Träd kräver mer vatten än städerna har råd med','Nyplanterade träd dör ofta under de första åren','Hårdgjorda ytor går inte att plantera på'],'Sista meningen: vid torka slutar träden avge vatten och den kylande effekten försvinner.']]},
+{ctx:'Den som har rätt till ett bidrag får det inte alltid. I forskningen talas om administrativa bördor: den tid, kunskap och ork som krävs för att hitta rätt blankett, förstå den och skicka in rätt intyg. Bördorna är sällan avsiktliga, men de fungerar som ett filter. De som har vana vid myndighetsspråk tar sig igenom, medan de som stödet främst är tänkt för oftare ger upp. En vanlig invändning är att krångliga ansökningar behövs för att hindra fusk. Studier av förenklade ansökningar ger dock begränsat stöd för det: när blanketter har kortats har fler behöriga sökt, utan att andelen felaktiga utbetalningar ökat nämnvärt. Det betyder inte att kontroller är onödiga, bara att de kan läggas hos myndigheten i stället för hos den sökande, till exempel genom att uppgifter hämtas direkt ur register.',qs:[
+ ['Vad menas med att bördorna fungerar som ett filter?',['De sorterar sökande efter vana vid byråkrati snarare än efter behov','De hindrar personer utan rätt till stöd från att söka','De minskar myndigheternas arbetsbelastning','De avslöjar felaktiga uppgifter i ansökningarna'],'Meningen efter förklarar bilden: de vana tar sig igenom, de som stödet är tänkt för ger upp.'],
+ ['Hur ställer sig texten till invändningen om fusk?',['Den får svagt stöd i de studier som finns','Den avfärdas som ren spekulation','Den bekräftas av studierna','Den sägs bara gälla vissa bidrag'],'”Begränsat stöd” är nyckelorden. Texten avfärdar inte invändningen helt.'],
+ ['Vilken lösning pekar texten på?',['Att myndigheten själv gör kontrollen med hjälp av register','Att kontrollerna avskaffas','Att sökande får hjälp av ombud','Att bidrag betalas ut automatiskt till alla'],'Sista meningen: kontrollen kan flyttas från den sökande till myndigheten.']]},
+{ctx:'I debatten om läxor antas ofta att mer hemarbete ger bättre resultat. Sammanställningar av forskningen ger en mer splittrad bild. För äldre elever finns ett tydligt samband mellan läxor och resultat, för yngre är det svagt eller obefintligt. Sambandet säger dessutom inget om riktningen: elever som redan presterar väl kan vara de som gör sina läxor. Flera forskare menar att frågan är fel ställd. Det avgörande är inte mängden utan vad uppgiften kräver. Läxor som går ut på att öva sådant eleven redan har förstått tycks fungera, medan läxor som förutsätter att någon hemma kan förklara nytt stoff främst gynnar barn till högutbildade.',qs:[
+ ['Vad säger texten om sambandet mellan läxor och resultat?',['Det är tydligare för äldre elever än för yngre','Det saknas helt','Det är lika starkt i alla åldrar','Det är starkast för de yngsta eleverna'],'Tredje meningen ställer äldre mot yngre elever.'],
+ ['Vilken svaghet i sambandet pekar texten på?',['Det går inte att avgöra vad som är orsak och vad som är verkan','Studierna bygger på för få elever','Bara svenska skolor har undersökts','Resultaten bygger på lärarnas egna bedömningar'],'”Inget om riktningen” betyder att duktiga elever kan vara de som gör läxorna, inte tvärtom.'],
+ ['Vilken sorts läxa fungerar enligt forskarna?',['Övning på sådant eleven redan har förstått','Nytt stoff som eleven läser in hemma','Långa uppgifter som tar flera kvällar','Uppgifter där föräldrarna deltar'],'Sista meningen skiljer övning på förstått stoff från läxor som kräver förklaring hemma.']]}
+];
+const ELF=[
+{ctx:'For decades, sleep researchers assumed that people in pre-industrial societies slept far longer than we do. Field studies of three hunter-gatherer groups have complicated that picture. Their members slept, on average, between six and seven hours a night, no more than a typical office worker. What differed was regularity: they woke at almost the same time every morning, and their sleep followed the daily fall in temperature rather than the fading of light. Insomnia, as a chronic complaint, was so rare that two of the groups had no word for it. The researchers are careful not to conclude that modern sleep is healthy after all. Their point is narrower: the problem may lie less in how long we sleep than in how irregularly we do it.',qs:[
+ ['What did the field studies show about how long the groups slept?',['About as long as people in industrial societies','Considerably longer than office workers','Very differently from one group to another','As long as daylight allowed'],'Six to seven hours, “no more than a typical office worker”.'],
+ ['What appeared to govern when they slept?',['Changes in temperature','The onset of darkness','The demands of work','Social customs'],'Their sleep followed the fall in temperature “rather than the fading of light”.'],
+ ['What do the researchers conclude?',['Irregular sleep may matter more than short sleep','Modern sleeping habits are harmless','Insomnia is a cultural invention','People need less sleep than previously believed'],'The last sentence narrows the claim to regularity. They explicitly do not say modern sleep is healthy.']]},
+{ctx:'When a city introduces a congestion charge, shop owners usually predict disaster. Fewer cars, they argue, must mean fewer customers. Yet surveys taken before such schemes consistently show that retailers overestimate how many of their customers arrive by car, often by a factor of two. After the charge is in place, sales in the affected streets tend to hold steady or rise slightly, partly because pedestrians and cyclists visit more often, even if they spend less per visit. This does not mean the opposition is irrational. The businesses that do lose out, such as furniture stores and others selling bulky goods, lose visibly, while the gains are spread thinly across many shops and are hard to attribute to the policy.',qs:[
+ ['What mistake do shop owners commonly make, according to the text?',['They overestimate the share of customers who drive','They underestimate how much walking customers spend','They assume the charge will be temporary','They believe sales are unaffected by traffic'],'Retailers overestimate car-borne customers “often by a factor of two”.'],
+ ['Why do sales generally not fall?',['People on foot or bicycle come more frequently','Drivers pay the charge and keep coming','Shops raise their prices','Shops move to other streets'],'Pedestrians and cyclists “visit more often”.'],
+ ['Why is the opposition described as not irrational?',['Losses are concentrated and obvious while gains are diffuse','Most shops do lose customers','The surveys are unreliable','The charge raises delivery costs'],'A few businesses lose visibly, while the gains are thinly spread and hard to trace.']]},
+{ctx:'Honeybees are often presented as the pollinators on which our food depends, and campaigns to “save the bees” usually feature them. Ecologists point out that this is a little like campaigning for birds by promoting chickens. The honeybee is a managed, domesticated animal whose numbers have risen worldwide over the past half-century. The species in decline are wild bees, many of them solitary, which pollinate crops that honeybees handle poorly. In some areas, densely placed hives may even make matters worse by competing with wild species for the same flowers. None of this makes beekeeping harmful in itself, the ecologists add, but it does mean that installing a hive is not a conservation measure.',qs:[
+ ['What is the purpose of the comparison with chickens?',['To show that honeybees are livestock rather than threatened wildlife','To show that bees are as numerous as chickens','To point out that both are farmed for food','To argue that campaigns should include birds'],'Chickens are domesticated and plentiful, just as the next sentence says honeybees are.'],
+ ['What does the text say about wild bees?',['They are declining and pollinate some crops better than honeybees','Their numbers are increasing worldwide','Most of them live in hives','They matter less for pollination'],'They are “in decline” and pollinate crops “that honeybees handle poorly”.'],
+ ['How do the ecologists view keeping hives?',['As acceptable, but not as a way of protecting threatened bees','As something that should be banned','As the best way to help pollinators','As having no effect on wild species'],'Not harmful in itself, but “not a conservation measure”.']]}
+];
+const tbl=(cap,head,rows)=>'<table><caption>'+cap+'</caption><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+const DTK=[
+{html:tbl('Antal besök (tusental) på tre museer',['','2021','2022','2023','2024'],[['Konstmuseet',120,150,180,171],['Sjöfartsmuseet',80,100,90,108],['Teknikmuseet',200,190,228,240]]),qs:[
+ ['Med hur många procent ökade besöken på Sjöfartsmuseet från 2023 till 2024?',['20 %','10 %','18 %','25 %'],'Ökningen är 108 − 90 = 18. Dela med utgångsvärdet: 18 / 90 = 20 %.'],
+ ['Vilket år hade de tre museerna tillsammans flest besök?',['2024','2021','2022','2023'],'Summorna är 400, 440, 498 och 519 tusen.'],
+ ['Ungefär hur stor andel av besöken 2022 gick till Konstmuseet?',['34 %','28 %','40 %','45 %'],'150 av 440. En tredjedel av 440 är cirka 147, alltså strax över 33 %.']]},
+{html:tbl('Kommunens utgifter 2026 (miljoner kronor)',['Område','Utgift'],[['Skola',420],['Omsorg',360],['Gator och parker',90],['Övrigt',70],['Kultur',60]]),qs:[
+ ['Hur stor andel av utgifterna gick till omsorg?',['36 %','30 %','42 %','46 %'],'Summan är 1 000 miljoner. 360 / 1 000 = 36 %.'],
+ ['Hur många gånger större var utgiften för skola än för kultur?',['7','5','6','8'],'420 / 60 = 7.'],
+ ['Utgiften för gator och parker ökar med 20 % och resten är oförändrat. Vad blir summan?',['1 018 miljoner','1 020 miljoner','1 090 miljoner','1 200 miljoner'],'20 % av 90 är 18. 1 000 + 18 = 1 018.']]},
+{html:tbl('Ett hushålls elförbrukning (kWh)',['Jan','Feb','Mar','Apr','Maj','Jun'],[[1200,1100,850,700,500,450]]),qs:[
+ ['Vad var medelförbrukningen per månad under perioden?',['800 kWh','750 kWh','775 kWh','850 kWh'],'Summan är 4 800 kWh. 4 800 / 6 = 800.'],
+ ['Med hur många procent minskade förbrukningen från januari till juni?',['62,5 %','37,5 %','50 %','75 %'],'Minskningen är 750 kWh. 750 / 1 200 = 62,5 %.'],
+ ['Mellan vilka månader var minskningen störst i kWh?',['Februari och mars','Januari och februari','Mars och april','April och maj'],'Minskningarna är 100, 250, 150, 200 och 50 kWh.']]}
+];
+function passageQs(bank,nPass,text){
+  return shuffle(bank.slice()).slice(0,nPass).flatMap(p=>{
+    const ctx=text?esc(p.ctx):p.html;
+    return p.qs.map(x=>{const o=shuffle(x[1].slice());return {ctx,q:esc(x[0]),opts:o.map(esc),ans:o.indexOf(x[1][0]),ex:esc(x[2]),miss:x[0]+' → '+x[1][0]}});
+  });
+}
+
+/* ---------- uppgifter per delprov ---------- */
+const MAKE={
+  ORD:n=>ordQuestions(n).map(q=>Object.assign(q,{q:'<span class="word">'+q.q+'</span>',opts:q.opts.map(esc)})),
+  MEK:n=>mekQuestions(n).map(q=>Object.assign(q,{opts:q.opts.map(esc)})),
+  XYZ:n=>gen(XYZ,n),KVA:n=>gen(KVA,n),NOG:n=>gen(NOG,n),
+  LAS:n=>passageQs(LAS,Math.ceil(n/3),true),ELF:n=>passageQs(ELF,Math.ceil(n/3),true),DTK:n=>passageQs(DTK,Math.ceil(n/3),false)
+};
+const make=(k,n)=>MAKE[k](n).map(q=>Object.assign(q,{sec:k}));
+const QMIN={ORD:.3,MEK:.8,LAS:2,ELF:2,XYZ:1.3,KVA:1,NOG:1.5,DTK:1.6};
+const CHUNK={MEK:5,XYZ:5,KVA:5,NOG:3,LAS:3,ELF:3,DTK:3},CAP={MEK:15,XYZ:40,KVA:30,NOG:18,LAS:9,ELF:9,DTK:9};
+function sessionPlan(min){ // antal uppgifter per delprov, viktat efter var poängen finns
+  const a=analysis(),w={},n={},nOrd=min>=60?20:10;let left=min-nOrd*QMIN.ORD;
+  a.rows.forEach(r=>{if(r.k!=='ORD'){w[r.k]=r.w;n[r.k]=0}});
+  for(;;){
+    let best=null,bv=0;
+    for(const k in w){const cost=CHUNK[k]*QMIN[k];if(cost>left+.6||n[k]+CHUNK[k]>CAP[k])continue;const v=w[k]/(n[k]/CHUNK[k]+1);if(v>bv){bv=v;best=k}}
+    if(!best)break;n[best]+=CHUNK[best];left-=CHUNK[best]*QMIN[best];
+  }
+  return [['ORD',nOrd]].concat(Object.entries(n).filter(e=>e[1]>0).sort((x,y)=>y[1]*QMIN[y[0]]-x[1]*QMIN[x[0]]));
+}
+const TESTS={v:{name:'Verbalt övningspass',min:35,parts:[['ORD',10],['LAS',6],['MEK',10],['ELF',6]]},k:{name:'Kvantitativt övningspass',min:42,parts:[['XYZ',12],['KVA',10],['NOG',6],['DTK',6]]}};
+const buildQs=parts=>parts.flatMap(([k,n])=>make(k,n));
+const TRAIN={ORD:['Ordkort','10 ord med fem alternativ. Ord du missar kommer tillbaka tidigare.',10],MEK:['Meningskomplettering','10 meningar med luckor.',10],LAS:['Läsförståelse','Två texter med tre frågor var.',6],ELF:['Engelsk läsförståelse','Två texter med tre frågor var.',6],
+  XYZ:['Mattegrunder','10 uppgifter: procent, bråk, potenser, ekvationer, geometri.',10],KVA:['Jämförelser','10 uppgifter i KVA-format.',10],NOG:['Räcker informationen?','6 uppgifter i NOG-format.',6],DTK:['Tabeller','Två tabeller med tre frågor var.',6]};
+
+/* ---------- rendering ---------- */
+function renderAll(){renderIdag();renderPlan();renderModes();renderProv();renderFramsteg()}
+const tile=(b,s)=>'<div class="tile"><b>'+b+'</b><span>'+s+'</span></div>';
+function renderIdag(){
+  const p=P();
+  if(!p){$('tiles').innerHTML='';$('durs').innerHTML='<p class="muted">Skapa en profil högst upp för att komma igång.</p>';$('secs').innerHTML='';$('phases').innerHTML='';return}
+  const a=analysis(),pl=buildPlan(),ph=phaseInfo(),st=streak(),ln=a.last?testNorm(a.last):null,xp=totalXp();
+  const minToday=mine(S.sessions).filter(s=>s.date===today()).reduce((x,s)=>x+(s.min||0),0);
+  const tm=pl.todayMin,rem=tm-minToday,rec=rem<=0?0:rem<=20?15:rem<=45?30:60;
+  $('hello').textContent='Hej '+p.name+'!';
+  $('helloSub').textContent=Math.max(0,ph.left)+' dagar kvar till provet. '+(tm===0?'Idag är du ledig enligt planen.':rem<=0?'Dagens '+tm+' minuter är avklarade.':'Idag står det '+tm+' minuter i planen.'+(tm>=90?' Dela upp det i flera pass.':''));
+  $('tiles').innerHTML=
+    tile(Math.max(0,ph.left),'dagar kvar till provet')+
+    tile((ln?fmt1(ln.t):'–')+' → '+fmt1(p.target),'senaste resultat och mål')+
+    tile(minToday+' / '+tm,'minuter idag enligt planen')+
+    tile(st,st===1?'dag i rad':'dagar i rad')+
+    tile(Math.floor(xp/LVL)+1,lvlName(Math.floor(xp/LVL)+1)+' · '+xp+' blad');
+  $('durs').innerHTML=[15,30,60].map(m=>'<button class="dur'+(m===rec?' rec':'')+'" data-dur="'+m+'">'+(m===rec?'<span class="chip good">Passar dagens plan</span>':'')+'<b>'+m+' min</b><span>'+sessionPlan(m).map(e=>SEC[e[0]].label+' '+e[1]).join(' · ')+'</span></button>').join('');
+  $('todayNote').textContent=a.last?'Passet väljer uppgifter där du har flest poäng att hämta. Ordkort ingår alltid, eftersom ord bara fastnar med daglig repetition.':'Lägg in ett provresultat under Prov, så viktas passen efter dina svagaste delprov.';
+  $('phases').innerHTML=ph.list.map((x,i)=>'<div class="phase'+(i===ph.p?' now':'')+'"><b>'+(i+1)+'. '+x.t+(i===ph.p?' · nu':'')+'</b>'+x.d+'</div>').join('');
+  $('basisLabel').textContent=a.last?'Utgår från '+a.last.name:'';
+  if(!a.last){$('secs').innerHTML='<p class="muted">Inget prov inlagt än.</p>';$('needNote').textContent=''}
+  else{
+    const order=a.rows.slice().sort((x,y)=>y.w-x.w);
+    $('secs').innerHTML=order.map((r,i)=>{
+      const m=SEC[r.k],pct=v=>(100*v/m.max).toFixed(1)+'%';
+      const chip=r.miss===0?'<span class="chip good">På målnivå</span>':i<3?'<span class="chip crit">Högst prioritet</span>':'<span class="chip warn">+'+r.miss+' rätt saknas</span>';
+      return '<div class="sec"><div class="code" title="'+m.name+'">'+m.label+'</div>'+
+        '<div class="bar" role="img" aria-label="'+m.label+' '+r.cur+' av '+m.max+', mål '+r.need+'"><i style="width:'+pct(r.cur)+'"></i>'+
+        (r.prev!=null?'<span class="prev" style="left:'+pct(r.prev)+'"></span>':'')+'<span class="goal" style="left:calc('+pct(r.need)+' - 2px)"></span></div>'+
+        '<div class="num small">'+r.cur+' / '+m.max+' <span class="muted">· mål '+r.need+'</span></div><div class="pri">'+chip+'</div></div>';
+    }).join('');
+    const miss=missTotal();
+    $('needNote').textContent=miss>0?'För '+fmt1(p.target)+' behövs ungefär '+miss+' fler rätt än senast, fördelat som målstrecken visar. Normeringen skiljer sig lite mellan prov, så räkna med en felmarginal på 0,1.':'Du ligger på målnivå i alla delprov. Höj målet.';
+  }
+  $('setTarget').value=p.target;$('setExam').value=p.exam;
+}
+function recent(k){const from=addDays(today(),-13);let r=0,t=0;for(const s of mine(S.sessions))if(s.sec===k&&s.date>=from&&s.total){r+=s.right;t+=s.total}return {r,t}}
+function renderModes(){
+  if(!P()){$('modeList').innerHTML='';return}
+  const os=ordStats(),order=analysis().rows.slice().sort((x,y)=>y.w-x.w).map(r=>r.k);
+  $('modeList').innerHTML=order.map(k=>{const m=TRAIN[k],rc=recent(k);return '<button class="mode" data-mode="'+k+'"><span class="chip info">'+SEC[k].label+'</span><b>'+m[0]+'</b><span>'+m[1]+'</span><span class="num">'+
+    (k==='ORD'?os.learned+' av '+WORDS.length+' ord inlärda'+(os.due?' · '+os.due+' att repetera':''):rc.t?rc.r+' av '+rc.t+' rätt senaste två veckorna':'Inte tränat än')+'</span></button>'}).join('');
+}
+function renderProv(){
+  $('printRow').hidden=!dl;
+  if(!$('sSec').options.length)$('sSec').innerHTML=KEYS.map(k=>'<option value="'+k+'">'+SEC[k].label+' · '+SEC[k].name+'</option>').join('');
+  if(!$('sDate').value)$('sDate').value=today();if(!$('tDate').value)$('tDate').value=today();
+}
+function renderFramsteg(){
+  if(!P())return;
+  const ts=sortedTests(),xp=totalXp(),lvl=Math.floor(xp/LVL)+1;
+  $('lvlTitle').textContent='Nivå '+lvl+' · '+lvlName(lvl);$('lvlText').textContent=(xp%LVL)+' / '+LVL+' eukalyptusblad till nivå '+(lvl+1);$('lvlBar').style.width=(100*(xp%LVL)/LVL)+'%';
+  $('testTable').innerHTML=ts.length?'<table><tr><th>Prov</th>'+KEYS.map(k=>'<th class="r">'+SEC[k].label+'</th>').join('')+'<th class="r">Rätt</th><th class="r">Verbal</th><th class="r">Kvant</th><th class="r">Poäng</th><th></th></tr>'+
+    ts.map(t=>{const n=testNorm(t),sum=KEYS.reduce((s,k)=>s+t.r[k],0);return '<tr><td>'+esc(t.name)+'</td>'+KEYS.map(k=>'<td class="r">'+t.r[k]+'</td>').join('')+'<td class="r">'+sum+'</td><td class="r">'+fmt1(n.v)+'</td><td class="r">'+fmt1(n.k)+'</td><td class="r"><b>'+(n.est?'≈ ':'')+fmt1(n.t)+'</b></td><td><button class="small" data-del="tests/'+esc(t.id)+'">Ta bort</button></td></tr>'}).join('')+'</table>'
+    :'<p class="muted">Inga prov inlagda än.</p>';
+  $('trend').innerHTML=trendSvg(ts);
+  $('acc').innerHTML=KEYS.map(k=>{const rc=recent(k),p=rc.t?Math.round(100*rc.r/rc.t):0;return '<div class="sec" style="grid-template-columns:54px 1fr 150px"><div class="code">'+SEC[k].label+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="num small">'+(rc.t?p+' % · '+rc.r+' av '+rc.t:'<span class="muted">inget än</span>')+'</div></div>'}).join('')+'<p class="small muted">Senaste två veckorna, övningar här och loggade delprov.</p>';
+  const ss=mine(S.sessions).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.id>a.id?1:-1)).slice(0,30);
+  $('sessTable').innerHTML=ss.length?'<table><tr><th>Datum</th><th>Delprov</th><th class="r">Rätt</th><th class="r">Tid</th><th></th></tr>'+
+    ss.map(s=>'<tr><td class="num">'+esc(s.date)+'</td><td>'+(SEC[s.sec]?SEC[s.sec].label:'')+(s.kind==='prov'?' <span class="muted small">gammalt prov</span>':s.kind==='test'?' <span class="muted small">övningspass</span>':'')+'</td><td class="r">'+(s.total?s.right+' / '+s.total:'–')+'</td><td class="r">'+(s.min||0)+' min</td><td><button class="small" data-del="sessions/'+esc(s.id)+'">Ta bort</button></td></tr>').join('')+'</table>'
+    :'<p class="muted">Inga pass än. Starta ett under Idag.</p>';
+}
+function trendSvg(ts){
+  if(ts.length<2)return '';
+  const W=640,H=150,L=34,R=16,T=18,B=26,tg=P().target,max=Math.max(1.2,tg+0.2,...ts.map(t=>testNorm(t).t+0.2));
+  const x=i=>L+(W-L-R)*i/(ts.length-1),y=v=>T+(H-T-B)*(1-v/max);
+  const pts=ts.map((t,i)=>[x(i),y(testNorm(t).t)]);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Normerad poäng per prov">';
+  for(let g=0;g<=max+1e-9;g+=0.4)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(g)+4)+'" text-anchor="end">'+fmt1(g)+'</text>';
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(tg)+'" y2="'+y(tg)+'" stroke="var(--good)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="'+(L+6)+'" y="'+(y(tg)-5)+'" style="fill:var(--good)">mål '+fmt1(tg)+'</text>';
+  s+='<polygon points="'+pts.map(p=>p.join(',')).join(' ')+' '+pts[pts.length-1][0]+','+y(0)+' '+pts[0][0]+','+y(0)+'" fill="var(--accent-soft)"/>';
+  s+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>';
+  pts.forEach((p,i)=>{const last=i===pts.length-1,anc=i===0?'start':last?'end':'middle';s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(last?5:3.5)+'" fill="var(--accent)"/><text x="'+p[0]+'" y="'+(p[1]-9)+'" text-anchor="'+anc+'" style="fill:var(--ink);font-weight:600">'+fmt1(testNorm(ts[i]).t)+'</text><text x="'+p[0]+'" y="'+(H-8)+'" text-anchor="'+anc+'">'+esc(ts[i].name.replace('Högskoleprovet ',''))+'</text>'});
+  return s+'</svg>';
+}
+
+/* ---------- planering ---------- */
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],WDN=['Mån','Tis','Ons','Tors','Fre','Lör','Sön'];
+const dlabel=d=>+d.slice(8)+' '+MON[+d.slice(5,7)-1];
+const wdOf=d=>(new Date(d+'T12:00:00').getDay()+6)%7;
+function planCfg(){const d=(P()&&P().plan)||{};return {start:d.start||today(),hours:d.hours||null,awayFrom:d.awayFrom||'',awayTo:d.awayTo||'',pace:d.pace||0.6,days:Object.assign({},d.days)}}
+function savePlan(c){const p=P();p.plan=c;write('profiles/'+p.id,p);renderAll()}
+function missTotal(){const a=analysis(),tg=P().target;if(!a.last)return null;let m=0;for(const h of ['v','k']){const raw=KEYS.filter(k=>SEC[k].half===h).reduce((s,k)=>s+a.last.r[k],0);m+=Math.max(0,Math.ceil(needRaw(h,tg))-raw)}return m}
+function autoHours(){const m=missTotal();return m===null?80:Math.max(40,Math.min(300,m*5))}
+function buildPlan(){
+  const p=P(),c=planCfg(),t=today(),ex=p.exam,total=(c.hours||autoHours())*60,done={};
+  const isAway=d=>!!(c.awayFrom&&c.awayTo&&d>=c.awayFrom&&d<=c.awayTo);
+  for(const s of mine(S.sessions))if(s.date>=c.start)done[s.date]=(done[s.date]||0)+(s.min||0);
+  let before=0;for(const d in done)if(d<t)before+=done[d];
+  const days=[];let fixed=0,wsum=0;
+  for(let d=t;d<ex;d=addDays(d,1)){
+    const away=isAway(d),wd=wdOf(d),o=c.days[d];let w=0;
+    if(o!==undefined)fixed+=o;else{w=(away?c.pace:1)*(wd>=5?1.25:1);if(addDays(d,1)===ex)w*=0.3;wsum+=w}
+    days.push({d,away,wd,o,w});
+  }
+  const R=Math.max(0,total-before-fixed);
+  for(const x of days)x.min=x.o!==undefined?x.o:Math.round(R*x.w/(wsum||1)/5)*5;
+  return {c,total,before,done,days,isAway,todayMin:days.length?days[0].min:0};
+}
+let selDay=null;
+function renderPlan(){
+  const p=P();if(!p){$('planTiles').innerHTML='';$('cal').innerHTML='';$('dayEdit').innerHTML='';$('miles').innerHTML='';return}
+  const pl=buildPlan(),c=pl.c,t=today(),ex=p.exam,map={};pl.days.forEach(x=>map[x.d]=x);
+  if(!selDay||selDay<t||selDay>=ex)selDay=t;
+  const typ=aw=>pl.days.find(x=>x.o===undefined&&x.away===aw&&x.wd<5&&addDays(x.d,1)!==ex);
+  const home=typ(false),away=typ(true),doneAll=pl.before+(pl.done[t]||0),hrs=m=>fmt(Math.round(m/6)/10);
+  $('planTiles').innerHTML=tile(hrs(pl.total)+' h','behövs totalt fram till provet')+tile(hrs(doneAll)+' h','gjort hittills')+
+    (home?tile(home.min+' min','en vanlig vardag hemma'):'')+(away?tile(away.min+' min','en vanlig dag borta'):'');
+  const hm=home?home.min:0;
+  $('planStatus').innerHTML=!pl.days.length?'':hm<=60?'<span class="chip good">Rimlig takt</span>':hm<=100?'<span class="chip warn">Tufft men möjligt</span>':'<span class="chip crit">För mycket per dag</span>';
+  // kalender
+  let h='<div></div>'+WDN.map(n=>'<div class="hd">'+n+'</div>').join('');
+  const first=c.start<t?c.start:t;
+  for(let m=addDays(first,-wdOf(first));m<=ex;m=addDays(m,7)){
+    h+='<div class="wk">'+dlabel(m)+'</div>';
+    for(let i=0;i<7;i++){
+      const d=addDays(m,i),aw=pl.isAway(d)?' away':'';
+      if(d<first||d>ex)h+='<div class="day none"></div>';
+      else if(d===ex)h+='<div class="day exam">'+(+d.slice(8))+'<b>PROV</b></div>';
+      else if(d<t)h+='<div class="day past'+aw+'">'+(+d.slice(8))+'<b>'+(pl.done[d]||0)+'</b></div>';
+      else{const x=map[d];h+='<button class="day'+aw+(d===t?' today':'')+(d===selDay?' sel':'')+(x.o!==undefined?' fixed':'')+(x.min===0?' off':x.min>=90?' heavy':'')+'" data-day="'+d+'" aria-label="'+dlabel(d)+', '+x.min+' minuter">'+(+d.slice(8))+'<b>'+(x.min||'–')+'</b></button>'}
+    }
+  }
+  $('cal').innerHTML=h;
+  const sx=map[selDay];
+  $('dayEdit').innerHTML=sx?'<b>'+WDN[sx.wd]+' '+dlabel(selDay)+'</b>'+[['auto','Auto']].concat([0,15,30,60,90,120].map(v=>[v,v?v+' min':'Ledig'])).map(([v,l])=>'<button data-set="'+v+'" aria-pressed="'+(v==='auto'?sx.o===undefined:sx.o===v)+'">'+l+'</button>').join(''):'';
+  // hållpunkter
+  const ms=[];
+  if(ex==='2027-04-10')ms.push(['2027-01-07','7–14 jan','Anmälan till provet är öppen. Anmäl dig första dagen.']);
+  if(c.awayFrom&&c.awayTo){
+    ms.push([addDays(c.awayFrom,-2),dlabel(addDays(c.awayFrom,-2)),'Gör ett helt gammalt prov före resan, så vet du vad du ska öva på när du är borta.']);
+    ms.push([c.awayFrom,dlabel(c.awayFrom)+' – '+dlabel(c.awayTo),'Borta. Ordkort och pass fungerar i mobilen. Sätt resdagar till 90 eller 120 minuter och lediga dagar till Ledig.']);
+    ms.push([addDays(c.awayTo,1),dlabel(addDays(c.awayTo,1)),'Hemma igen. Gör ett helt gammalt prov första helgen och logga det.']);
+  }
+  for(let k=4;k>=1;k--)ms.push([addDays(ex,-7*k),dlabel(addDays(ex,-7*k)),'Helt gammalt prov på tid, fem pass i rad som på provdagen.']);
+  ms.push([addDays(ex,-1),dlabel(addDays(ex,-1)),'Bara lätt repetition. Lägg dig i tid.'],[ex,dlabel(ex),'Högskoleprovet.']);
+  $('miles').innerHTML=ms.filter(m=>m[0]>=t||m[0]===c.awayFrom&&c.awayTo>=t).sort((a,b)=>a[0]<b[0]?-1:1).map(m=>'<li><b>'+m[1]+'</b><span>'+m[2]+'</span></li>').join('');
+  $('planHours').value=c.hours||'';$('planHours').placeholder=autoHours();
+  $('awayFrom').value=c.awayFrom;$('awayTo').value=c.awayTo;$('awayPace').value=String(c.pace);
+  const a=analysis(),miss=missTotal()||0;
+  $('hoursNote').textContent=c.hours?'Du har själv satt totalen. Töm fältet för att låta verktyget räkna.':a.last?'Riktmärket är fem timmar per extra rätt: '+miss+' rätt saknas till målet, alltså '+autoHours()+' timmar. Det är en uppskattning och ingen garanti. Ändra siffran om du vill satsa mer eller mindre.':'Utan provresultat räknar verktyget med 80 timmar.';
+}
+
+/* ---------- passet: frågor, klocka, poäng ---------- */
+let Q=null,tick=null;
+const mmss=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
+function startRun(qs,o){
+  if(!P()||!qs.length)return;
+  Q=Object.assign({qs,i:0,combo:0,xp:0,t0:Date.now(),picked:qs.map(()=>null),done:false},o);
+  document.body.classList.add('running');$('runner').hidden=false;$('quiz').hidden=false;$('quizDone').hidden=true;
+  clearInterval(tick);tick=setInterval(clock,500);showQ();scrollTo(0,0);
+}
+function clock(){
+  if(!Q)return;const el=(Date.now()-Q.t0)/1000;
+  if(Q.test){const left=Q.limit*60-el;$('qTimer').textContent=mmss(Math.max(0,left))+' kvar';if(left<=0)finishRun(true)}
+  else $('qTimer').textContent=mmss(el);
+}
+function showQ(){
+  const q=Q.qs[Q.i];Q.answered=false;
+  $('qTitle').textContent=SEC[q.sec].label+' · '+SEC[q.sec].name;
+  $('qProg').textContent=(Q.i+1)+' / '+Q.qs.length;$('qBar').style.width=(100*Q.i/Q.qs.length)+'%';
+  $('qCombo').textContent=!Q.test&&Q.combo>=3?Q.combo+' i rad':'';
+  $('qCtx').hidden=!q.ctx;$('qCtx').innerHTML=q.ctx||'';
+  $('qText').innerHTML=q.q;
+  $('qOpts').innerHTML=q.opts.map((o,i)=>'<button class="opt'+(Q.picked[Q.i]===i?' sel':'')+'" data-i="'+i+'"><kbd>'+(i+1)+'</kbd><span>'+o+'</span></button>').join('');
+  $('qEx').hidden=true;$('qNext').hidden=!Q.test;$('qNext').textContent=Q.i+1<Q.qs.length?'Nästa':'Lämna in';clock();
+}
+function answer(i){
+  if(!Q)return;const q=Q.qs[Q.i];if(i<0||i>=q.opts.length)return;
+  if(Q.test){Q.picked[Q.i]=i;[...$('qOpts').children].forEach((b,j)=>b.classList.toggle('sel',j===i));return}
+  if(Q.answered)return;Q.answered=true;Q.picked[Q.i]=i;
+  const ok=i===q.ans;if(ok){Q.combo++;Q.xp+=10+2*Math.min(5,Q.combo-1)}else Q.combo=0;
+  if(q.sec==='ORD')ordAnswer(q,ok);
+  [...$('qOpts').children].forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
+  $('qEx').innerHTML=(ok?'<b>Rätt.</b> ':'<b>Fel.</b> ')+q.ex;$('qEx').hidden=false;
+  $('qCombo').textContent=Q.combo>=3?Q.combo+' i rad':'';
+  $('qNext').hidden=false;$('qNext').focus();
+}
+function nextQ(){if(!Q||(!Q.test&&!Q.answered))return;if(Q.i+1<Q.qs.length){Q.i++;showQ()}else finishRun(true)}
+function finishRun(all){
+  if(!Q||Q.done)return;Q.done=true;clearInterval(tick);
+  const min=Math.max(1,Math.round((Date.now()-Q.t0)/6e4)),per={},wrong=[];let right=0,total=0;
+  Q.qs.forEach((q,i)=>{
+    const pk=Q.picked[i];if(pk===null&&!(Q.test&&all))return;
+    const s=per[q.sec]=per[q.sec]||{r:0,t:0};s.t++;total++;
+    if(pk===q.ans){s.r++;right++}else wrong.push({q,pk});
+    if(Q.test&&q.sec==='ORD')ordAnswer(q,pk===q.ans);
+  });
+  if(Q.test)Q.xp=right*10+(all?50:0);
+  const wsum=Object.keys(per).reduce((a,k)=>a+per[k].t*QMIN[k],0)||1;
+  Object.keys(per).forEach((k,j)=>logSession({sec:k,right:per[k].r,total:per[k].t,min:Math.max(1,Math.round(min*per[k].t*QMIN[k]/wsum)),xp:j===0?Q.xp:0,kind:Q.test?'test':'app'}));
+  if(per.ORD)writeSrs(P().id);
+  $('quiz').hidden=true;
+  if(!total){closeRun();return}
+  $('doneTitle').textContent=right+' av '+total+' rätt · +'+Q.xp+' blad';
+  $('doneText').textContent=(Q.label?Q.label+' · ':'')+min+' min. '+(wrong.length?'Läs igenom felen nedan, det är där poängen kommer.':'Alla rätt. Koalan är nöjd.');
+  $('doneTable').innerHTML='<table><tr><th>Delprov</th><th class="r">Rätt</th></tr>'+Object.keys(per).map(k=>'<tr><td>'+SEC[k].label+' · '+SEC[k].name+'</td><td class="r">'+per[k].r+' / '+per[k].t+'</td></tr>').join('')+'</table>';
+  $('doneMiss').innerHTML=wrong.length?'<h3>Att gå igenom</h3><ol class="review">'+wrong.map(w=>'<li><b>'+SEC[w.q.sec].label+'</b> '+esc(w.q.miss)+(w.pk!==null?' <span class="muted">(du svarade: '+esc(strip(w.q.opts[w.pk]))+')</span>':' <span class="muted">(inget svar)</span>')+'<div class="muted">'+w.q.ex+'</div></li>').join('')+'</ol>':'';
+  $('quizDone').hidden=false;scrollTo(0,0);
+}
+function closeRun(){Q=null;clearInterval(tick);document.body.classList.remove('running');$('runner').hidden=true;renderAll()}
+
+/* ---------- utskrift ---------- */
+function printDoc(kind){
+  const T=TESTS[kind],qs=buildQs(T.parts);let last='',sec='';
+  let h='<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>'+T.name+'</title><style>body{font:11.5pt/1.45 Georgia,serif;max-width:17cm;margin:1.5cm auto;color:#000}h1{font:700 18pt Helvetica,Arial,sans-serif;margin:0}h2{font:700 13pt Helvetica,Arial,sans-serif;margin:1.4em 0 .5em;break-after:avoid}.q{break-inside:avoid;margin:0 0 1em}.ctx{border:1px solid #888;padding:.6em .8em;margin:1em 0}.kv{display:block}.word{font-weight:700}ol{list-style:upper-alpha;margin:.3em 0 0;padding-left:1.8em}table{border-collapse:collapse}caption{text-align:left;font-weight:700;padding-bottom:4px}td,th{border:1px solid #888;padding:3px 9px;text-align:right}.facit{break-before:page}.facit p{margin:0 0 .5em}</style></head><body><h1>'+T.name+'</h1><p>'+qs.length+' uppgifter · '+T.min+' minuter · skriv ut med Cmd+P · facit på sista sidan</p>';
+  qs.forEach((q,i)=>{
+    if(q.sec!==sec){sec=q.sec;h+='<h2>'+SEC[sec].label+' · '+SEC[sec].name+'</h2>'}
+    if(q.ctx&&q.ctx!==last){last=q.ctx;h+='<div class="ctx">'+q.ctx+'</div>'}
+    h+='<div class="q"><b>'+(i+1)+'.</b> '+q.q+'<ol>'+q.opts.map(o=>'<li>'+o+'</li>').join('')+'</ol></div>';
+  });
+  h+='<div class="facit"><h2>Facit</h2>'+qs.map((q,i)=>'<p><b>'+(i+1)+'. '+'ABCDE'[q.ans]+'</b> '+q.ex+'</p>').join('')+'</div></body></html>';
+  return {filename:'hp-'+(kind==='v'?'verbalt':'kvantitativt')+'-ovningspass.html',data:h};
+}
+
+/* ---------- händelser ---------- */
+const VIEWS=['idag','plan','trana','prov','framsteg','strategi'];
+function route(){
+  const h=(location.hash||'#idag').slice(1),v=VIEWS.includes(h)?h:'idag';
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.dur){const parts=sessionPlan(+d.dur);startRun(buildQs(parts),{label:d.dur+'-minuterspass'})}
+  else if(d.mode){startRun(make(d.mode,TRAIN[d.mode][2]),{label:TRAIN[d.mode][0]})}
+  else if(d.test){const T=TESTS[d.test];startRun(buildQs(T.parts),{test:true,limit:T.min,label:T.name})}
+  else if(d.print){if(!dl)return;const f=printDoc(d.print);$('dlMsg').textContent='';Promise.resolve().then(()=>dl.save(f)).then(()=>{$('dlMsg').textContent='Öppna filen i webbläsaren och skriv ut med Cmd+P.'}).catch(()=>{$('dlMsg').textContent='Filen sparades inte. Försök igen och godkänn nedladdningen.'})}
+  else if(d.day){selDay=d.day;renderPlan()}
+  else if(d.set!==undefined&&b.closest('#dayEdit')){const c=planCfg();if(d.set==='auto')delete c.days[selDay];else c.days[selDay]=+d.set;savePlan(c)}
+  else if(d.i!==undefined&&b.closest('#qOpts')){answer(+d.i)}
+  else if(d.del){
+    if(d.sure){const [col,id]=d.del.split('/');S[col]=S[col].filter(x=>x.id!==id);write(d.del,null);renderAll()}
+    else{d.sure='1';b.textContent='Säkert?'}
+  }
+});
+$('qNext').addEventListener('click',nextQ);
+$('qQuit').addEventListener('click',()=>finishRun(false));
+$('doneBack').addEventListener('click',closeRun);
+addEventListener('keydown',e=>{
+  if(!Q||Q.done||e.target.matches('input,select,textarea'))return;
+  if(e.key>='1'&&e.key<='5'){answer(+e.key-1);e.preventDefault()}
+  else if(e.key==='Enter'&&(Q.test||Q.answered)){nextQ();e.preventDefault()}
+});
+for(const id of ['planHours','awayFrom','awayTo','awayPace'])$(id).addEventListener('change',()=>{
+  const c=planCfg(),h=parseFloat($('planHours').value),f=$('awayFrom').value,to=$('awayTo').value,ok=v=>v===''||/^\d{4}-\d\d-\d\d$/.test(v);
+  c.hours=h>=10&&h<=600?h:null;if(ok(f))c.awayFrom=f;if(ok(to))c.awayTo=to;if(c.awayFrom&&c.awayTo&&c.awayTo<c.awayFrom)c.awayTo=c.awayFrom;c.pace=parseFloat($('awayPace').value)||0.6;savePlan(c);
+});
+for(const id of ['setTarget','setExam'])$(id).addEventListener('change',()=>{
+  const p=P();if(!p)return;const t=parseFloat($('setTarget').value),ex=$('setExam').value;
+  if(t>0&&t<=2)p.target=Math.round(t*10)/10;if(/^\d{4}-\d\d-\d\d$/.test(ex))p.exam=ex;
+  write('profiles/'+p.id,p);renderAll();
+});
+$('fSess').addEventListener('submit',e=>{
+  e.preventDefault();if(!P())return;const r=+$('sRight').value,t=+$('sTotal').value;
+  if(r>t){$('sRight').focus();return}
+  logSession({sec:$('sSec').value,right:r,total:t,min:+$('sMin').value,date:$('sDate').value,xp:r*10,kind:'prov'});
+  $('sRight').value='';$('sTotal').value='';$('sMin').value='';renderAll();location.hash='#framsteg';
+});
+$('fTest').addEventListener('submit',e=>{
+  e.preventDefault();if(!P())return;const r={};for(const k of KEYS)r[k]=Math.min(SEC[k].max,Math.max(0,+$('t'+k).value||0));
+  const t={id:uid(),pid:P().id,name:$('tName').value.trim().slice(0,60)||'Prov',date:$('tDate').value,r};
+  S.tests.push(t);write('tests/'+t.id,t);for(const k of KEYS)logSession({sec:k,right:r[k],total:SEC[k].max,min:27,date:t.date,xp:r[k]*10,kind:'prov'});e.target.reset();$('tDate').value=today();renderAll();location.hash='#framsteg';
+});
+
+loadLocal();route();renderAll();initDb();
+</script>
+</body>
+</html>
